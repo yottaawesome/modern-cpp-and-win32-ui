@@ -164,6 +164,11 @@
     <ClCompile Include="Controls\ListViewControl.ixx" />
     <ClCompile Include="Font\FontFactory.ixx" />
     <ClCompile Include="Font\Fonts.ixx" />
+    <ClCompile Include="Layout\BasicLayout.ixx" />
+    <ClCompile Include="Layout\Common.ixx" />
+    <ClCompile Include="Layout\GridLayout.ixx" />
+    <ClCompile Include="Layout\Layout.ixx" />
+    <ClCompile Include="Layout\StackLayout.ixx" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="CustomWindows\Panel.ixx" />
     <ClCompile Include="Raii\Raii.ixx" />
