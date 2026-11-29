@@ -91,6 +91,29 @@ export namespace MultiControlSamples
 			return self.m_hwnd;
 		}
 
+		auto SetBounds(
+			this auto&& self,
+			int x,
+			int y,
+			unsigned width,
+			unsigned height
+		) -> decltype(self)
+		{
+			if (self.m_hwnd)
+			{
+				Win32::SetWindowPos(
+					self.m_hwnd,
+					nullptr,
+					x,
+					y,
+					width,
+					height,
+					Win32::SetWindowPosFlags::NoZOrder | Win32::SetWindowPosFlags::NoActivate
+				);
+			}
+			return self;
+		}
+
 	protected:
 		auto Initialize(this auto&& self, const CreateControlArgs& args) -> decltype(self)
 		{

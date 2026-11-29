@@ -7,3 +7,4 @@ export import :Font;
 export import :Panel;
 export import :Raii;
 export import :TopLevelWindow;
+export import :Util;

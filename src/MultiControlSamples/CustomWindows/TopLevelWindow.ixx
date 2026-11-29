@@ -9,12 +9,12 @@ import :Raii;
 export namespace MultiControlSamples
 {
 	template<typename...TArgs>
-	using CallbackFn = std::move_only_function<auto(TArgs&&...)->void>;
+	using CallbackFn = std::move_only_function<auto(TArgs...)->void>;
 
 	struct TopLevelWindowCallbacks
 	{
 		CallbackFn<unsigned, unsigned> OnResized;
-
+		CallbackFn<Win32::RECT, unsigned> OnDpiChanged;
 	};
 
 	class TopLevelWindow
@@ -104,6 +104,14 @@ export namespace MultiControlSamples
 			return self;
 		}
 
+		[[nodiscard]]
+		auto GetDpi(this auto&& self) -> unsigned
+		{
+			if (not self.GetHwnd())
+				throw Error::RuntimeError{"Cannot determine DPI without a valid window handle"};
+			return Win32::GetDpiForWindow(self.GetHwnd());
+		}
+
 	protected:
 		auto HandleMessage(
 			this auto&& self, 
@@ -166,7 +174,7 @@ export namespace MultiControlSamples
 
 				case Win32::WindowMessages::DpiChanged:
 				{
-					const auto dpi = Win32::HiWord(wParam);
+					auto dpi = Win32::HiWord(wParam);
 					const auto suggested = reinterpret_cast<const Win32::RECT*>(lParam);
 
 					Win32::SetWindowPos(
@@ -179,6 +187,8 @@ export namespace MultiControlSamples
 						Win32::SetWindowPosFlags::NoZOrder | Win32::SetWindowPosFlags::NoActivate);
 
 					self.SetFontOnHierarchy(dpi);
+					if (self.m_callbacks.OnDpiChanged)
+						self.m_callbacks.OnDpiChanged(*suggested, dpi);
 					return 0;
 				}
 			}

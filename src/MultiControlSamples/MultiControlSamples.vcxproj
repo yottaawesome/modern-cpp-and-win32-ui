@@ -176,6 +176,7 @@
     <ClCompile Include="Controls\TrackBarControl.ixx" />
     <ClCompile Include="Controls\TreeViewControl.ixx" />
     <ClCompile Include="Platform\Win32.ixx" />
+    <ClCompile Include="Util\Util.ixx" />
   </ItemGroup>
   <ItemGroup>
     <Manifest Include="App.manifest" />

@@ -32,6 +32,11 @@ export namespace MultiControlSamples
 					self.OnClick ? self.OnClick() : void();
 					return 0;
 				}
+
+				case Win32::WindowMessages::DpiChangedAfterParent:
+				{
+					return Win32::DefSubclassProc(hwnd, msg, wParam, lParam);;
+				}
 			}
 			return Win32::DefSubclassProc(hwnd, msg, wParam, lParam);
 		}

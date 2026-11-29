@@ -72,6 +72,7 @@ export namespace Win32
 		::BOOL,
 		::CREATESTRUCT,
 		::NONCLIENTMETRICSW,
+		::MulDiv,
 		::GetDpiForWindow,
 		::SystemParametersInfoForDpi,
 		::GetAncestor,
@@ -306,6 +307,8 @@ export namespace Win32
 			Size = WM_SIZE,
 			SetFont = WM_SETFONT,
 			DpiChanged = WM_DPICHANGED,
+			DpiChangedBeforeParent = WM_DPICHANGED_BEFOREPARENT,
+			DpiChangedAfterParent = WM_DPICHANGED_AFTERPARENT,
 
 			UnhandledException = WM_APP + 1,
 			ReflectedCommand,
