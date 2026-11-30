@@ -18,4 +18,10 @@ export namespace MultiControlSamples
 		[[nodiscard]]
 		consteval auto operator==(auto) const noexcept -> bool { return false; }
 	};
+
+	template<typename...TArgs>
+	struct Overload : TArgs...
+	{
+		using TArgs::operator()...;
+	};
 }

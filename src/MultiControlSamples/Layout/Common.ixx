@@ -37,8 +37,6 @@ export namespace MultiControlSamples
 				static_assert(std::same_as<TType, ClientType> or std::same_as<TType, OuterType>, "Unknown layout bounds");
 				return true;
 			}();
-
-		using AnyBoundsType = std::variant<ClientType, OuterType>;
 	}
 
 	[[nodiscard]]
@@ -52,27 +50,29 @@ export namespace MultiControlSamples
 	}
 
 	[[nodiscard]]
-	constexpr auto GetBounds(Win32::HWND window, LayoutBounds::IsBounds auto bounds, Win32::HWND parent) -> Win32::RECT
+	auto GetBounds(Win32::HWND window, LayoutBounds::IsBounds auto bounds, Win32::HWND parent) -> Win32::RECT
 	{
 		auto rect = Win32::RECT{};
 		auto coordinateWindow = Win32::HWND{};
 
-		if constexpr (bounds == LayoutBounds::Client)
-		{
-			if (not Win32::GetClientRect(window, &rect))
-				throw Error::Win32Error{ Win32::GetLastError(), "Failed to retrieve layout client bounds" };
-			coordinateWindow = window;
-		}
-		else if constexpr (bounds == LayoutBounds::Outer)
-		{
-			if (not Win32::GetWindowRect(window, &rect))
-				throw Error::Win32Error{ Win32::GetLastError(), "Failed to retrieve layout window bounds" };
-			coordinateWindow = Win32::GetParent(window);
-		}
-		else
-		{
-			static_assert(FalseType<decltype(bounds)>{}, "Unknown layout bounds");
-		}
+		Overload{
+			[&](LayoutBounds::ClientType) 
+			{ 
+				if (not Win32::GetClientRect(window, &rect))
+					throw Error::Win32Error{ Win32::GetLastError(), "Failed to retrieve layout client bounds" };
+				coordinateWindow = window;
+			},
+			[&](LayoutBounds::OuterType) 
+			{
+				if (not Win32::GetWindowRect(window, &rect))
+					throw Error::Win32Error{ Win32::GetLastError(), "Failed to retrieve layout window bounds" };
+				coordinateWindow = Win32::GetParent(window);
+			},
+			[]<typename T>(T) 
+			{ 
+				static_assert(FalseType<T>{}, "Unknown layout bounds"); 
+			}
+		}(bounds);
 
 		return MapBounds(rect, coordinateWindow, parent);
 	}
