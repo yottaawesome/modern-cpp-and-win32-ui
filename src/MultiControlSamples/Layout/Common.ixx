@@ -42,7 +42,6 @@ export namespace MultiControlSamples
 	[[nodiscard]]
 	auto MapBounds(Win32::RECT rect, Win32::HWND from, Win32::HWND to) -> Win32::RECT
 	{
-		Win32::SetLastError(0);
 		if (Win32::MapWindowPoints(from, to, reinterpret_cast<Win32::POINT*>(&rect), 2) == 0)
 			if (auto lastError = Win32::GetLastError(); lastError != 0)
 				throw Error::Win32Error{ lastError, "Failed to map layout bounds" };
