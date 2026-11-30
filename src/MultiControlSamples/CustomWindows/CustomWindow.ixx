@@ -77,6 +77,14 @@ export namespace MultiControlSamples
 			return self.m_hwnd;
 		}
 
+		[[nodiscard]]
+		auto GetDpi(this auto&& self) -> unsigned
+		{
+			if (not self.m_hwnd)
+				throw Error::RuntimeError{ "Cannot get DPI for a window that has not been created yet" };
+			return Win32::GetDpiForWindow(self.m_hwnd);
+		}
+
 	protected:
 		auto Initialize(this auto&& self, const CreateWindowArgs& args) -> decltype(self)
 		{

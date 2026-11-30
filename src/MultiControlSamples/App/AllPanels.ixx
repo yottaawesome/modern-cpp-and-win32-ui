@@ -27,6 +27,27 @@ export namespace MultiControlSamples
 			return self;
 		}
 
+		auto OnResized(this auto&& self, unsigned width, unsigned height) -> decltype(self)
+		{
+			self.ApplyLayout();
+			return self;
+		}
+
+		auto OnDpiChanged(this auto&& self, Win32::RECT suggested, unsigned dpi) -> decltype(self)
+		{
+			self.ApplyLayout();
+			return self;
+		}
+
+		auto ApplyLayout(this auto&& self) -> decltype(self)
+		{
+			self.m_currentPanel.Visit(
+				[](std::monostate) {},
+				[](auto&& panel) { panel->ApplyLayout(); }
+			);
+			return self;
+		}
+
 	private:
 		Win32::HWND m_parent = nullptr;
 		stdx::Variant<std::monostate, std::unique_ptr<FirstPanel>> m_currentPanel;

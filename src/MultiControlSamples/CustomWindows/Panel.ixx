@@ -125,6 +125,11 @@ export namespace MultiControlSamples
 		{
 			switch (msg)
 			{
+				case Win32::WindowMessages::StaticControlColor:
+				{
+					return reinterpret_cast<Win32::LRESULT>(Win32::GetStockObject(Win32::StockBrushes::WhiteBrush));
+				}
+
 				case Win32::WindowMessages::Command:
 				{
 					if (auto originatingWindow = reinterpret_cast<Win32::HWND>(lParam); originatingWindow)

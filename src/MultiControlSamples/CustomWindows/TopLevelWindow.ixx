@@ -104,14 +104,6 @@ export namespace MultiControlSamples
 			return self;
 		}
 
-		[[nodiscard]]
-		auto GetDpi(this auto&& self) -> unsigned
-		{
-			if (not self.GetHwnd())
-				throw Error::RuntimeError{"Cannot determine DPI without a valid window handle"};
-			return Win32::GetDpiForWindow(self.GetHwnd());
-		}
-
 	protected:
 		auto HandleMessage(
 			this auto&& self, 

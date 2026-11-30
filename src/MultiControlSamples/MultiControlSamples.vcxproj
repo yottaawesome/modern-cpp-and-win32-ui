@@ -168,6 +168,7 @@
     <ClCompile Include="Font\Fonts.ixx" />
     <ClCompile Include="Layout\BasicLayout.ixx" />
     <ClCompile Include="Layout\Common.ixx" />
+    <ClCompile Include="Layout\Dimensions.ixx" />
     <ClCompile Include="Layout\GridLayout.ixx" />
     <ClCompile Include="Layout\Layout.ixx" />
     <ClCompile Include="Layout\StackLayout.ixx" />

@@ -73,6 +73,7 @@ export namespace Win32
 		::CREATESTRUCT,
 		::NONCLIENTMETRICSW,
 		::POINT,
+		::GetStockObject,
 		::GetWindowRect,
 		::MapWindowPoints,
 		::SetLastError,
@@ -125,6 +126,14 @@ export namespace Win32
 	constexpr auto LoWord(auto value) noexcept -> unsigned
 	{
 		return LOWORD(value);
+	}
+
+	namespace StockBrushes
+	{
+		enum
+		{
+			WhiteBrush = WHITE_BRUSH
+		};
 	}
 
 	namespace GetAncestorFlags

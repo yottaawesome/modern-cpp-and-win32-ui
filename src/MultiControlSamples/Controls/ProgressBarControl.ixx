@@ -49,6 +49,27 @@ export namespace MultiControlSamples
 			return self;
 		}
 
+		auto Decrement(this auto&& self, unsigned value) noexcept -> decltype(self)
+		{
+			if (auto hwnd = self.GetHwnd(); hwnd)
+			{
+				auto currentPos = static_cast<int>(Win32::SendMessageW(hwnd, Win32::ProgressBar::Messages::GetPos, 0, 0));
+				auto newPos = std::max(0, currentPos - static_cast<int>(value));
+				Win32::SendMessageW(hwnd, Win32::ProgressBar::Messages::SetPos, newPos, 0);
+			}
+			return self;
+		}
+
+		auto IsMarqueeEnabled(this auto&& self) noexcept -> bool
+		{
+			if (auto hwnd = self.GetHwnd(); hwnd)
+			{
+				auto style = Win32::GetWindowLongPtrW(hwnd, Win32::Gwl::Style);
+				return (style & Win32::ProgressBar::Styles::Marquee) != 0;
+			}
+			return false;
+		}
+
 		// Marquee is an indeterminate progress bar style that shows a continuous scrolling block to indicate activity.
 		auto SetMarquee(this auto&& self, bool enable, unsigned updateInterval) noexcept -> decltype(self)
 		{
