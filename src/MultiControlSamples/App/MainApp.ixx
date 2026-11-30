@@ -109,6 +109,9 @@ export namespace MultiControlSamples
 						auto statusBarPixelDims = m_statusBarDims.ToPixelDimensions(dpi);
 						m_statusBar.SetBounds(statusBarPixelDims.X, statusBarPixelDims.Y, statusBarPixelDims.Width, statusBarPixelDims.Height);
 
+						auto titlePixelDims = m_titleLabelDims.ToPixelDimensions(dpi);
+						m_titleLabel.SetBounds(titlePixelDims.X, titlePixelDims.Y, titlePixelDims.Width, titlePixelDims.Height);
+
 						auto split1 = DipToPixels(m_statusBarParts[0], m_mainWindow.GetDpi());
 						m_statusBar.Split(split1, -1);
 					}
@@ -123,6 +126,16 @@ export namespace MultiControlSamples
 				.Height = 500,
 				.Parent = m_mainWindow.GetHwnd()
 			}
+		};
+
+		DipDimensions m_titleLabelDims{ 150, 150, 300, 30 };
+		StaticLabelControl m_titleLabel{
+			m_panel.GetHwnd(),
+			L"Progress Bar Samples",
+			DipToPixels(m_titleLabelDims.X, m_mainWindow.GetDpi()), 
+			DipToPixels(m_titleLabelDims.Y, m_mainWindow.GetDpi()), 
+			static_cast<unsigned>(DipToPixels(m_titleLabelDims.Width, m_mainWindow.GetDpi())), 
+			static_cast<unsigned>(DipToPixels(m_titleLabelDims.Height, m_mainWindow.GetDpi()))
 		};
 
 		// We use device independent pixels as much as we can to keep the layout

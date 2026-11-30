@@ -323,11 +323,24 @@ export namespace Win32
 
 	namespace WindowStyles
 	{
-		constexpr auto OverlappedWindow = WS_OVERLAPPEDWINDOW;
-		constexpr auto Child = WS_CHILD;
-		constexpr auto Visible = WS_VISIBLE;
-		constexpr auto Disabled = WS_DISABLED;
-		constexpr auto ClipChildren = WS_CLIPCHILDREN;
+		enum
+		{
+			OverlappedWindow = WS_OVERLAPPEDWINDOW,
+			Child = WS_CHILD,
+			Visible = WS_VISIBLE,
+			Disabled = WS_DISABLED,
+			ClipChildren = WS_CLIPCHILDREN,
+		};
+	}
+
+	namespace WindowStylesExtended
+	{
+		enum
+		{
+			WindowEdge = WS_EX_WINDOWEDGE,
+			ClientEdge = WS_EX_CLIENTEDGE,
+			ThickFrame = WS_THICKFRAME,
+		};
 	}
 
 	namespace CreateWindowConstants
