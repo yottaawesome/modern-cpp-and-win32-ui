@@ -8,6 +8,8 @@ export namespace MultiControlSamples
 	class Button
 	{
 	public:
+		static inline constexpr auto HasTitleOrText = true;
+
 		std::move_only_function<auto()->void> OnClick;
 		
 		Button(std::move_only_function<auto()->void> onClick)

@@ -42,6 +42,7 @@ export namespace MultiControlSamples
 			std::declval<Win32::WPARAM>(), 
 			std::declval<Win32::LPARAM>()) 
 		} -> std::same_as<Win32::LRESULT>;
+		{ t.HasTitleOrText } -> std::convertible_to<bool>;
 	};
 
 	template<ControlBaseType TDerived>
@@ -61,12 +62,36 @@ export namespace MultiControlSamples
 		auto operator=(ControlWindow&&) -> ControlWindow& = delete;
 
 		ControlWindow(
+			Win32::HWND parent,
+			int x, int y,
+			unsigned width, unsigned height,
+			auto&&... args
+		) requires (not TDerived::HasTitleOrText)
+			: TDerived{ std::forward<decltype(args)>(args)... }
+		{
+			auto defaultParams = this->GetDefaultParams();
+			Initialize(
+				CreateControlArgs{
+					.ControlId = NextControlId(),
+					.ClassName = defaultParams.ClassName,
+					.ExtendedStyle = defaultParams.ExtendedStyle,
+					.Style = defaultParams.Style,
+					.X = x,
+					.Y = y,
+					.Width = width,
+					.Height = height,
+					.Parent = parent,
+				});
+		}
+
+		ControlWindow(
 			Win32::HWND parent, 
 			const std::wstring& title, 
 			int x, int y, 
 			unsigned width, unsigned height,
 			auto&&... args
-		) : TDerived{ std::forward<decltype(args)>(args)... }
+		) requires (TDerived::HasTitleOrText) 
+			: TDerived{ std::forward<decltype(args)>(args)... }
 		{
 			auto defaultParams = this->GetDefaultParams();
 			Initialize(

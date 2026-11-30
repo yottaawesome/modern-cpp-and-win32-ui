@@ -131,7 +131,6 @@ export namespace MultiControlSamples
 		DipDimensions m_progressBarDims{ 10, 10, 300, 30 };
 		ProgressBarControl m_progressBar{
 			m_panel.GetHwnd(), 
-			L"", 
 			DipToPixels(m_progressBarDims.X, m_mainWindow.GetDpi()),
 			DipToPixels(m_progressBarDims.Y, m_mainWindow.GetDpi()), 
 			static_cast<unsigned>(DipToPixels(m_progressBarDims.Width, m_mainWindow.GetDpi())),
@@ -153,7 +152,6 @@ export namespace MultiControlSamples
 		std::array<int, 2> m_statusBarParts = std::array{ 400, -1 };
 		StatusBarControl m_statusBar{
 			m_panel.GetHwnd(), 
-			L"", 
 			DipToPixels(m_statusBarDims.X, m_mainWindow.GetDpi()), 
 			DipToPixels(m_statusBarDims.Y, m_mainWindow.GetDpi()), 
 			static_cast<unsigned>(DipToPixels(m_statusBarDims.Width, m_mainWindow.GetDpi())), 

@@ -9,6 +9,8 @@ export namespace MultiControlSamples
 	class ProgressBarBase
 	{
 	public:
+		static inline constexpr auto HasTitleOrText = false;
+
 		[[nodiscard]]
 		constexpr auto GetDefaultParams(this auto&&) noexcept -> ControlParams
 		{

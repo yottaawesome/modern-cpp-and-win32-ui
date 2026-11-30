@@ -8,6 +8,8 @@ export namespace MultiControlSamples
 	class StatusBar
 	{
 	public:
+		static inline constexpr auto HasTitleOrText = false;
+
 		StatusBar() = default;
 
 		[[nodiscard]]
