@@ -60,7 +60,7 @@ export namespace MultiControlSamples
 		Win32::HWND m_parent = nullptr;
 
 		PanelWindow m_panel{
-			CustomWindowArgs{
+			PanelWindow::CreateArgs{
 				.X = 0,
 				.Y = 0,
 				.Width = 800,

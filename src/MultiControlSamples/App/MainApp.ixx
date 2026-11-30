@@ -59,13 +59,12 @@ export namespace MultiControlSamples
 			}();
 
 		MainWindow m_mainWindow{ 
-			CustomWindowArgs{
+			MainWindow::CreateArgs{
 				.Title = L"Progress Bar Samples",
 				.X = Win32::CreateWindowConstants::UseDefault,
 				.Y = Win32::CreateWindowConstants::UseDefault,
 				.Width = 800,
-				.Height = 600,
-				.Parent = nullptr
+				.Height = 600
 			},
 			TopLevelWindowCallbacks{
 				.OnResized = 

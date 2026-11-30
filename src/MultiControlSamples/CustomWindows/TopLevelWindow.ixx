@@ -20,6 +20,16 @@ export namespace MultiControlSamples
 	class TopLevelWindow
 	{
 	public:
+		struct CreateArgs
+		{
+			std::wstring Title = L"";
+			int X = 0;
+			int Y = 0;
+			unsigned Width = 0;
+			unsigned Height = 0;
+		};
+
+	public:
 		TopLevelWindow(TopLevelWindowCallbacks callbacks) 
 			: m_callbacks(std::move(callbacks)) 
 		{}

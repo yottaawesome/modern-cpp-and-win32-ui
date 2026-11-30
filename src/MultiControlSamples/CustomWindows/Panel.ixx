@@ -9,6 +9,16 @@ export namespace MultiControlSamples
 	class Panel
 	{
 	public:
+		struct CreateArgs
+		{
+			int X = 0;
+			int Y = 0;
+			unsigned Width = 0;
+			unsigned Height = 0;
+			Win32::HWND Parent = nullptr;
+		};
+
+	public:
 		Panel() = default;
 
 		//

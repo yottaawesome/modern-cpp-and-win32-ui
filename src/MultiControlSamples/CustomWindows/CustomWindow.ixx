@@ -39,26 +39,40 @@ export namespace MultiControlSamples
 	class CustomWindow : public TWindow
 	{
 	public:
+		using CreateArgs = typename TWindow::CreateArgs;
+
 		~CustomWindow()
 		{
 			if (m_hwnd)
 				Win32::DestroyWindow(m_hwnd);
 		}
 
-		CustomWindow(const CustomWindowArgs& args, auto&&...additionalArgs)
+		CustomWindow(const CreateArgs& args, auto&&...additionalArgs)
 			: TWindow{ std::forward<decltype(additionalArgs)>(additionalArgs)... }
 		{
 			auto defaultArgs = this->GetDefaultParams();
+
+			auto optionals = 
+				[](const auto& args) -> std::tuple<std::wstring, HWND>
+				{
+					auto tuple = std::tuple<std::wstring, HWND>{};
+					if constexpr (requires { args.Title; })
+						std::get<0>(tuple) = args.Title;
+					if constexpr (requires { args.Parent; })
+						std::get<1>(tuple) = args.Parent;
+					return tuple;
+				}(args);
+
 			Initialize({
 				.ClassName = defaultArgs.ClassName,
-				.Title = args.Title,
+				.Title = std::get<0>(optionals),
 				.ExtendedStyle = defaultArgs.ExtendedStyle,
 				.Style = defaultArgs.Style,
 				.X = args.X,
 				.Y = args.Y,
 				.Width = args.Width,
 				.Height = args.Height,
-				.Parent = args.Parent
+				.Parent = std::get<1>(optionals)
 			});
 		}
 
