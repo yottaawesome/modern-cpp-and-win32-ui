@@ -1,6 +1,7 @@
 export module MultiControlSamples:Layout.Common;
 import std;
 import Win32;
+import :Concepts;
 import :Error;
 
 export namespace MultiControlSamples
@@ -21,11 +22,24 @@ export namespace MultiControlSamples
 		std::int32_t Bottom = 0;
 	};
 
-	enum class LayoutBounds
+	namespace LayoutBounds
 	{
-		Client,
-		Outer
-	};
+		using ClientType = TagType<struct ClientTag>;
+		using OuterType = TagType<struct OuterTag>;
+
+		constexpr auto Client = ClientType{};
+		constexpr auto Outer = OuterType{};
+
+		template<typename T>
+		concept IsBounds = 
+			[]<typename TType = std::remove_cvref_t<T>> consteval -> bool
+			{
+				static_assert(std::same_as<TType, ClientType> or std::same_as<TType, OuterType>, "Unknown layout bounds");
+				return true;
+			}();
+
+		using AnyBoundsType = std::variant<ClientType, OuterType>;
+	}
 
 	[[nodiscard]]
 	auto MapBounds(Win32::RECT rect, Win32::HWND from, Win32::HWND to) -> Win32::RECT
@@ -38,18 +52,27 @@ export namespace MultiControlSamples
 	}
 
 	[[nodiscard]]
-	auto GetBounds(Win32::HWND window, LayoutBounds bounds, Win32::HWND parent) -> Win32::RECT
+	constexpr auto GetBounds(Win32::HWND window, LayoutBounds::IsBounds auto bounds, Win32::HWND parent) -> Win32::RECT
 	{
 		auto rect = Win32::RECT{};
 		auto coordinateWindow = Win32::HWND{};
-		if (bounds == LayoutBounds::Client)
+
+		if constexpr (bounds == LayoutBounds::Client)
 		{
 			if (not Win32::GetClientRect(window, &rect))
 				throw Error::Win32Error{ Win32::GetLastError(), "Failed to retrieve layout client bounds" };
 			coordinateWindow = window;
 		}
-		else if (not Win32::GetWindowRect(window, &rect))
-			throw Error::Win32Error{ Win32::GetLastError(), "Failed to retrieve layout window bounds" };
+		else if constexpr (bounds == LayoutBounds::Outer)
+		{
+			if (not Win32::GetWindowRect(window, &rect))
+				throw Error::Win32Error{ Win32::GetLastError(), "Failed to retrieve layout window bounds" };
+			coordinateWindow = Win32::GetParent(window);
+		}
+		else
+		{
+			static_assert(FalseType<decltype(bounds)>{}, "Unknown layout bounds");
+		}
 
 		return MapBounds(rect, coordinateWindow, parent);
 	}

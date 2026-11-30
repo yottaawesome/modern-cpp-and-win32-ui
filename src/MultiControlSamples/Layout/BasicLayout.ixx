@@ -6,11 +6,12 @@ import :Layout.Common;
 
 export namespace MultiControlSamples
 {
+	template<typename TLayoutBounds>
 	class Layout
 	{
 	public:
 		// Snapshots geometry without owning either window; Apply() commits the result.
-		Layout(Win32::HWND window, Win32::HWND referenceWindow, LayoutBounds bounds)
+		Layout(Win32::HWND window, Win32::HWND referenceWindow, TLayoutBounds bounds)
 			: Layout{ window, nullptr, GetBounds(referenceWindow, bounds, nullptr) }
 		{}
 

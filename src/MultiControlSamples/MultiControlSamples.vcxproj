@@ -155,6 +155,7 @@
     <ClCompile Include="App\App.ixx" />
     <ClCompile Include="App\MainApp.ixx" />
     <ClCompile Include="App\FirstPanel.ixx" />
+    <ClCompile Include="Concepts\Concepts.ixx" />
     <ClCompile Include="Controls\ButtonControl.ixx" />
     <ClCompile Include="Controls\Controls.ixx" />
     <ClCompile Include="Controls\ControlWindow.ixx" />

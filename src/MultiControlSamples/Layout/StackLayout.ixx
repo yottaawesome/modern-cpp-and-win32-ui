@@ -15,10 +15,11 @@ export namespace MultiControlSamples
 	// Widths are preserved unless an item uses HorizontalAlignment::Stretch.
 	// Handles are borrowed, and the reference need not be a control's parent.
 	// Zero gap makes adjacent outer edges touch.
+	template<typename TLayoutBounds>
 	class StackLayout
 	{
 	public:
-		StackLayout(Win32::HWND referenceWindow, LayoutBounds bounds)
+		StackLayout(Win32::HWND referenceWindow, TLayoutBounds bounds)
 			: m_referenceWindow{ referenceWindow }, m_bounds{ bounds }
 		{}
 
@@ -92,7 +93,7 @@ export namespace MultiControlSamples
 		};
 
 		Win32::HWND m_referenceWindow;
-		LayoutBounds m_bounds;
+		TLayoutBounds m_bounds;
 		Margins m_padding{};
 		std::int32_t m_gap = 0;
 		std::vector<Placement> m_placements;

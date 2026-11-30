@@ -1,5 +1,6 @@
 export module MultiControlSamples;
 export import :App;
+export import :Concepts;
 export import :Controls;
 export import :CustomWindow;
 export import :Error;

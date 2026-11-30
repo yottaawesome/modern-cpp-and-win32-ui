@@ -28,10 +28,11 @@ export namespace MultiControlSamples
 	//     .Add(firstHwnd, 0, 0).Add(secondHwnd, 1, 0, 1, 2).Apply();
 	// Handles are borrowed, and the reference need not be a control's parent.
 	// For group boxes, reserve caption space with top padding.
+	template<typename TLayoutBounds = LayoutBounds::ClientType>
 	class GridLayout
 	{
 	public:
-		GridLayout(Win32::HWND referenceWindow, LayoutBounds bounds)
+		GridLayout(Win32::HWND referenceWindow, TLayoutBounds bounds)
 			: m_referenceWindow{ referenceWindow }, m_bounds{ bounds }
 		{}
 
@@ -217,7 +218,7 @@ export namespace MultiControlSamples
 
 	private:
 		Win32::HWND m_referenceWindow;
-		LayoutBounds m_bounds = LayoutBounds::Client;
+		TLayoutBounds m_bounds;
 		std::optional<Win32::RECT> m_referenceRect;
 		std::int32_t m_rows = 1;
 		std::int32_t m_columns = 1;
