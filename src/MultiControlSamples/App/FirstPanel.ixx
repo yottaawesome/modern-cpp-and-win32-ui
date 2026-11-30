@@ -25,7 +25,7 @@ export namespace MultiControlSamples
 
 			constexpr auto Columns = 3;
 			GridLayout{ self.m_panel.GetHwnd(), LayoutBounds::Client }
-				.Rows(5)
+				.Rows(3)
 				.Columns(Columns)
 				.Padding({ 
 					.Left = paddingDims.Left, 
@@ -33,6 +33,7 @@ export namespace MultiControlSamples
 					.Right = paddingDims.Right, 
 					.Bottom = paddingDims.Bottom })
 				.RowGap(DipToPixels(10, dpi))
+				.RowSizing(GridRowSizing::Content)
 				.Add(self.m_titleLabel.GetHwnd(),			0, 0, 1, Columns, GridItemOptions{})
 				.Add(self.m_progressBar.GetHwnd(),			1, 0, 1, Columns, GridItemOptions{})
 				.Add(self.m_incrementButton.GetHwnd(),		2, 0, 1, 1, GridItemOptions{})

@@ -14,6 +14,12 @@ export namespace MultiControlSamples
 		Bottom
 	};
 
+	enum class GridRowSizing
+	{
+		Equal,
+		Content
+	};
+
 	struct GridItemOptions
 	{
 		// Non-stretched axes keep the current outer size, even if it exceeds the cell.
@@ -75,6 +81,16 @@ export namespace MultiControlSamples
 			return *this;
 		}
 
+		// Content-sized rows use the maximum current outer height of their controls.
+		// They overflow vertically rather than shrinking when the content is too tall.
+		auto RowSizing(GridRowSizing sizing) -> GridLayout&
+		{
+			if (sizing < GridRowSizing::Equal or sizing > GridRowSizing::Content)
+				throw Error::RuntimeError{ "Invalid grid row sizing" };
+			m_rowSizing = sizing;
+			return *this;
+		}
+
 		auto ColumnGap(std::int32_t gap) -> GridLayout&
 		{
 			if (gap < 0)
@@ -127,7 +143,7 @@ export namespace MultiControlSamples
 
 		// Re-reads window bounds; explicit rectangles retain their supplied coordinates.
 		// Reuse from OnResize after all windows exist.
-		// Individual cells collapse when space runs out; padding and gaps stay fixed.
+		// Equal-sized cells collapse when space runs out; padding and gaps stay fixed.
 		void Apply() const
 		{
 			// Counts can change after Add(); validate every cell before moving any control.
@@ -137,6 +153,53 @@ export namespace MultiControlSamples
 			auto referenceRect = m_referenceRect
 				? MapBounds(*m_referenceRect, m_referenceWindow, nullptr)
 				: GetBounds(m_referenceWindow, m_bounds, nullptr);
+
+			auto rowHeights = std::vector<std::int64_t>{};
+			auto rowTops = std::vector<std::int64_t>{};
+			if (m_rowSizing == GridRowSizing::Content)
+			{
+				rowHeights.resize(m_rows);
+				auto preferredHeights = std::vector<std::int64_t>{};
+				preferredHeights.reserve(m_placements.size());
+				for (const auto& placement : m_placements)
+				{
+					auto parent = Win32::GetParent(placement.Window);
+					auto current = GetBounds(placement.Window, LayoutBounds::Outer, parent);
+					auto preferredHeight = ClampSize(
+						static_cast<std::int64_t>(current.bottom) - current.top);
+					preferredHeights.push_back(preferredHeight);
+					if (placement.RowSpan == 1)
+						rowHeights[placement.Row] = std::max(rowHeights[placement.Row], preferredHeight);
+				}
+
+				// Ensure spanning controls fit after single-row controls establish the base heights.
+				for (auto placementIndex = std::size_t{}; placementIndex < m_placements.size(); ++placementIndex)
+				{
+					const auto& placement = m_placements[placementIndex];
+					if (placement.RowSpan == 1)
+						continue;
+
+					auto spanHeight = static_cast<std::int64_t>(m_rowGap) * (placement.RowSpan - 1);
+					for (auto row = placement.Row; row < placement.Row + placement.RowSpan; ++row)
+						spanHeight += rowHeights[row];
+					auto deficit = preferredHeights[placementIndex] - spanHeight;
+					if (deficit <= 0)
+						continue;
+
+					// Cumulative division distributes rounding pixels without losing any height.
+					for (auto offset = std::int32_t{}; offset < placement.RowSpan; ++offset)
+					{
+						auto previous = deficit * offset / placement.RowSpan;
+						auto next = deficit * (offset + 1) / placement.RowSpan;
+						rowHeights[placement.Row + offset] += next - previous;
+					}
+				}
+
+				rowTops.resize(m_rows);
+				for (auto row = std::int32_t{ 1 }; row < m_rows; ++row)
+					rowTops[row] = rowTops[row - 1] + rowHeights[row - 1] + m_rowGap;
+			}
+
 			for (const auto& placement : m_placements)
 			{
 				auto parent = Win32::GetParent(placement.Window);
@@ -144,23 +207,36 @@ export namespace MultiControlSamples
 				auto width = std::max<std::int64_t>(0,
 					static_cast<std::int64_t>(rect.right) - rect.left - m_padding.Left - m_padding.Right
 					- static_cast<std::int64_t>(m_columnGap) * (m_columns - 1));
-				auto height = std::max<std::int64_t>(0,
-					static_cast<std::int64_t>(rect.bottom) - rect.top - m_padding.Top - m_padding.Bottom
-					- static_cast<std::int64_t>(m_rowGap) * (m_rows - 1));
 
 				// Cumulative boundaries distribute rounding pixels without leaving unused space.
 				auto left = width * placement.Column / m_columns;
 				auto right = width * (static_cast<std::int64_t>(placement.Column) + placement.ColumnSpan) / m_columns;
-				auto top = height * placement.Row / m_rows;
-				auto bottom = height * (static_cast<std::int64_t>(placement.Row) + placement.RowSpan) / m_rows;
+				auto top = std::int64_t{};
+				auto cellHeight = std::int64_t{};
+				if (m_rowSizing == GridRowSizing::Equal)
+				{
+					auto height = std::max<std::int64_t>(0,
+						static_cast<std::int64_t>(rect.bottom) - rect.top - m_padding.Top - m_padding.Bottom
+						- static_cast<std::int64_t>(m_rowGap) * (m_rows - 1));
+					auto rowTop = height * placement.Row / m_rows;
+					auto bottom = height * (static_cast<std::int64_t>(placement.Row) + placement.RowSpan) / m_rows;
+					top = rowTop + static_cast<std::int64_t>(m_rowGap) * placement.Row;
+					cellHeight = ClampSize(bottom - rowTop
+						+ static_cast<std::int64_t>(m_rowGap) * (placement.RowSpan - 1));
+				}
+				else
+				{
+					top = rowTops[placement.Row];
+					cellHeight = static_cast<std::int64_t>(m_rowGap) * (placement.RowSpan - 1);
+					for (auto row = placement.Row; row < placement.Row + placement.RowSpan; ++row)
+						cellHeight += rowHeights[row];
+					cellHeight = ClampSize(cellHeight);
+				}
 				auto x = static_cast<std::int64_t>(rect.left) + m_padding.Left + left
 					+ static_cast<std::int64_t>(m_columnGap) * placement.Column;
-				auto y = static_cast<std::int64_t>(rect.top) + m_padding.Top + top
-					+ static_cast<std::int64_t>(m_rowGap) * placement.Row;
+				auto y = static_cast<std::int64_t>(rect.top) + m_padding.Top + top;
 				auto cellWidth = ClampSize(right - left
 					+ static_cast<std::int64_t>(m_columnGap) * (placement.ColumnSpan - 1));
-				auto cellHeight = ClampSize(bottom - top
-					+ static_cast<std::int64_t>(m_rowGap) * (placement.RowSpan - 1));
 				auto controlWidth = cellWidth;
 				auto controlHeight = cellHeight;
 				if (placement.Options.Horizontal != HorizontalAlignment::Stretch
@@ -225,6 +301,7 @@ export namespace MultiControlSamples
 		Margins m_padding{};
 		std::int32_t m_rowGap = 0;
 		std::int32_t m_columnGap = 0;
+		GridRowSizing m_rowSizing = GridRowSizing::Equal;
 		std::vector<Placement> m_placements;
 	};
 }
