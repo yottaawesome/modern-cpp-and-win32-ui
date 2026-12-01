@@ -20,20 +20,16 @@ export namespace MultiControlSamples
 		{
 			self.m_panel.ResizeToParent(0, 0, 0, 0);
 
-			auto dpi = self.m_panel.GetDpi();
-			auto paddingDims = DipDimensions{ 10, 10, 10, 10 }.ToPixelRect(dpi);
-
 			constexpr auto Columns = 3;
 			GridLayout{ self.m_panel.GetHwnd(), LayoutBounds::Client }
-				.Rows(3)
+				.Rows({
+					GridRow::Dip(30),
+					GridRow::Dip(30),
+					GridRow::Dip(80)
+				})
 				.Columns(Columns)
-				.Padding({ 
-					.Left = paddingDims.Left, 
-					.Top = paddingDims.Top, 
-					.Right = paddingDims.Right, 
-					.Bottom = paddingDims.Bottom })
-				.RowGap(DipToPixels(10, dpi))
-				.RowSizing(GridRowSizing::Content)
+				.PaddingDip({ .Left = 10, .Top = 10, .Right = 10, .Bottom = 10 })
+				.RowGapDip(10)
 				.Add(self.m_titleLabel.GetHwnd(),			0, 0, 1, Columns, GridItemOptions{})
 				.Add(self.m_progressBar.GetHwnd(),			1, 0, 1, Columns, GridItemOptions{})
 				.Add(self.m_incrementButton.GetHwnd(),		2, 0, 1, 1, GridItemOptions{})
