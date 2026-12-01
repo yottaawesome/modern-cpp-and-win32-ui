@@ -1,22 +1,22 @@
 export module ModernWin32.Layout:UniformRowLayout;
 import std;
 import Win32;
+import ModernWin32.Dpi;
 import ModernWin32.Error;
 import :Common;
-import :Dimensions;
 import :Geometry;
 import :Types;
 
-export namespace MultiControlSamples
+export namespace WindowLayout
 {
 	// Each row divides its available width into independently uniform columns.
-	// UniformRowLayout{ referenceHwnd, LayoutBounds::Client }
+	// UniformRowLayout{ referenceHwnd, Bounds::Client }
 	//     .Rows({ GridTrack::Dip(40), GridTrack::Dip(40) })
 	//     .Columns({ 4, 3 })
 	//     .RowGapDip(8).ColumnGapDip(8)
 	//     .Add(firstHwnd, 0, 0).Add(secondHwnd, 1, 0).Apply();
 	// Handles are borrowed, and the reference need not be a control's parent.
-	template<typename TLayoutBounds = LayoutBounds::ClientType>
+	template<typename TLayoutBounds = Bounds::ClientType>
 	class UniformRowLayout
 	{
 	public:
@@ -259,10 +259,10 @@ export namespace MultiControlSamples
 			{
 				auto currentDpi = getDpi();
 				padding = {
-					.Left = DipToPixels(padding.Left, currentDpi),
-					.Top = DipToPixels(padding.Top, currentDpi),
-					.Right = DipToPixels(padding.Right, currentDpi),
-					.Bottom = DipToPixels(padding.Bottom, currentDpi)
+					.Left = Dpi::ToPixels(padding.Left, currentDpi),
+					.Top = Dpi::ToPixels(padding.Top, currentDpi),
+					.Right = Dpi::ToPixels(padding.Right, currentDpi),
+					.Bottom = Dpi::ToPixels(padding.Bottom, currentDpi)
 				};
 			}
 			auto resolveGaps =
@@ -284,7 +284,7 @@ export namespace MultiControlSamples
 					{
 						auto currentDpi = getDpi();
 						std::ranges::transform(gaps, gaps.begin(),
-							[&](std::int32_t gap) { return DipToPixels(gap, currentDpi); });
+							[&](std::int32_t gap) { return Dpi::ToPixels(gap, currentDpi); });
 					}
 					return gaps;
 				};
@@ -321,20 +321,20 @@ export namespace MultiControlSamples
 				{
 					auto currentDpi = getDpi();
 					std::ranges::transform(gaps, gaps.begin(),
-						[&](std::int32_t gap) { return DipToPixels(gap, currentDpi); });
+						[&](std::int32_t gap) { return Dpi::ToPixels(gap, currentDpi); });
 				}
 				columnGaps.push_back(std::move(gaps));
 			}
 
-			auto preferredSizes = std::vector<LayoutGeometry::Size>{};
-			auto rowItems = std::vector<LayoutGeometry::AxisItem>{};
+			auto preferredSizes = std::vector<Geometry::Size>{};
+			auto rowItems = std::vector<Geometry::AxisItem>{};
 			preferredSizes.reserve(m_placements.size());
 			rowItems.reserve(m_placements.size());
 			for (const auto& placement : m_placements)
 			{
 				auto parent = Win32::GetParent(placement.Window);
-				auto current = GetBounds(placement.Window, LayoutBounds::Outer, parent);
-				auto preferredSize = LayoutGeometry::Size{
+				auto current = GetBounds(placement.Window, Bounds::Outer, parent);
+				auto preferredSize = Geometry::Size{
 					.Width = ClampSize(static_cast<std::int64_t>(current.right) - current.left),
 					.Height = ClampSize(static_cast<std::int64_t>(current.bottom) - current.top)
 				};
@@ -353,7 +353,7 @@ export namespace MultiControlSamples
 			if (std::ranges::any_of(m_rowDefinitions,
 					[](GridTrack track) { return track.Sizing == GridTrackSizing::Dip; }))
 				geometryDpi = getDpi();
-			auto rowHeights = LayoutGeometry::CalculateTracks(
+			auto rowHeights = Geometry::CalculateTracks(
 				m_rowDefinitions,
 				m_rows,
 				m_rowSizing == GridRowSizing::Content,
@@ -361,7 +361,7 @@ export namespace MultiControlSamples
 				rowGaps,
 				rowItems,
 				geometryDpi);
-			auto rowTops = LayoutGeometry::CalculateOffsets(rowHeights, rowGaps);
+			auto rowTops = Geometry::CalculateOffsets(rowHeights, rowGaps);
 
 			auto innerWidth = ClampSize(
 				static_cast<std::int64_t>(referenceRect.right) - referenceRect.left - padding.Left - padding.Right);
@@ -372,20 +372,20 @@ export namespace MultiControlSamples
 			for (auto row = std::int32_t{}; row < m_rows; ++row)
 			{
 				columnWidths[row] =
-					LayoutGeometry::CalculateUniformTracks(m_columnsPerRow[row], innerWidth, columnGaps[row]);
-				columnLefts[row] = LayoutGeometry::CalculateOffsets(columnWidths[row], columnGaps[row]);
+					Geometry::CalculateUniformTracks(m_columnsPerRow[row], innerWidth, columnGaps[row]);
+				columnLefts[row] = Geometry::CalculateOffsets(columnWidths[row], columnGaps[row]);
 			}
 			for (auto placementIndex = std::size_t{}; placementIndex < m_placements.size(); ++placementIndex)
 			{
 				const auto& placement = m_placements[placementIndex];
 				auto parent = Win32::GetParent(placement.Window);
 				auto rect = MapBounds(referenceRect, nullptr, parent);
-				auto control = LayoutGeometry::Align(
+				auto control = Geometry::Align(
 					{
 						.X = static_cast<std::int64_t>(padding.Left)
 							+ columnLefts[placement.Row][placement.Column],
 						.Y = static_cast<std::int64_t>(padding.Top) + rowTops[placement.Row],
-						.Width = LayoutGeometry::CalculateSpanSize(
+						.Width = Geometry::CalculateSpanSize(
 							columnWidths[placement.Row],
 							columnGaps[placement.Row],
 							placement.Column,

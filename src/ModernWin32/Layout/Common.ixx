@@ -3,7 +3,7 @@ import std;
 import Win32;
 import ModernWin32.Error;
 
-export namespace MultiControlSamples
+export namespace WindowLayout
 {
 	enum class HorizontalAlignment
 	{
@@ -21,7 +21,7 @@ export namespace MultiControlSamples
 		std::int32_t Bottom = 0;
 	};
 
-	namespace LayoutBounds
+	namespace Bounds
 	{
 		struct ClientType {};
 		struct OuterType {};
@@ -48,12 +48,12 @@ export namespace MultiControlSamples
 	}
 
 	[[nodiscard]]
-	auto GetBounds(Win32::HWND window, LayoutBounds::IsBounds auto bounds, Win32::HWND parent) -> Win32::RECT
+	auto GetBounds(Win32::HWND window, Bounds::IsBounds auto bounds, Win32::HWND parent) -> Win32::RECT
 	{
 		auto rect = Win32::RECT{};
 		auto coordinateWindow = Win32::HWND{};
 
-		if constexpr (std::same_as<decltype(bounds), LayoutBounds::ClientType>)
+		if constexpr (std::same_as<decltype(bounds), Bounds::ClientType>)
 		{
 			if (not Win32::GetClientRect(window, &rect))
 				throw Error::Win32Error{ Win32::GetLastError(), "Failed to retrieve layout client bounds" };

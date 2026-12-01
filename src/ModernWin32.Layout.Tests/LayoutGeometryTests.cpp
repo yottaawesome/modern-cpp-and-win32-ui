@@ -2,11 +2,12 @@
 
 import std;
 import Win32;
+import ModernWin32.Dpi;
 import ModernWin32.Error;
 import ModernWin32.Layout;
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
-using namespace MultiControlSamples;
+using namespace WindowLayout;
 
 namespace ModernWin32LayoutTests
 {
@@ -27,9 +28,24 @@ namespace ModernWin32LayoutTests
 	TEST_CLASS(LayoutGeometryTests)
 	{
 	public:
+		TEST_METHOD(DpiDimensionsConvertToPixels)
+		{
+			auto rect = Dpi::Dimensions{
+				.X = 10,
+				.Y = 20,
+				.Width = 30,
+				.Height = 40
+			}.ToPixelRect(144);
+
+			Assert::AreEqual(15, rect.Left);
+			Assert::AreEqual(30, rect.Top);
+			Assert::AreEqual(60, rect.Right);
+			Assert::AreEqual(90, rect.Bottom);
+		}
+
 		TEST_METHOD(CalculateTracksAllocatesDipAutoAndWeightedStarTracks)
 		{
-			auto sizes = LayoutGeometry::CalculateTracks(
+			auto sizes = Geometry::CalculateTracks(
 				{
 					GridTrack::Dip(20),
 					GridTrack::Auto(),
@@ -50,7 +66,7 @@ namespace ModernWin32LayoutTests
 
 		TEST_METHOD(CalculateTracksScalesDipValues)
 		{
-			auto sizes = LayoutGeometry::CalculateTracks(
+			auto sizes = Geometry::CalculateTracks(
 				{ GridTrack::Dip(10), GridTrack::Star() },
 				2,
 				false,
@@ -64,7 +80,7 @@ namespace ModernWin32LayoutTests
 
 		TEST_METHOD(SpanningContentIncludesOnlyInternalGaps)
 		{
-			auto sizes = LayoutGeometry::CalculateTracks(
+			auto sizes = Geometry::CalculateTracks(
 				{ GridTrack::Auto(), GridTrack::Auto(), GridTrack::Auto() },
 				3,
 				false,
@@ -76,23 +92,23 @@ namespace ModernWin32LayoutTests
 				96);
 
 			AssertSizes({ 20, 20, 0 }, sizes);
-			Assert::AreEqual<std::int64_t>(45, LayoutGeometry::CalculateSpanSize(sizes, { 5, 11 }, 0, 2));
+			Assert::AreEqual<std::int64_t>(45, Geometry::CalculateSpanSize(sizes, { 5, 11 }, 0, 2));
 		}
 
 		TEST_METHOD(UniformTracksAccountForVariableGapsAndRounding)
 		{
 			auto gaps = std::vector<std::int32_t>{ 2, 5 };
-			auto sizes = LayoutGeometry::CalculateUniformTracks(3, 101, gaps);
-			auto offsets = LayoutGeometry::CalculateOffsets(sizes, gaps);
+			auto sizes = Geometry::CalculateUniformTracks(3, 101, gaps);
+			auto offsets = Geometry::CalculateOffsets(sizes, gaps);
 
 			AssertSizes({ 31, 31, 32 }, sizes);
 			AssertSizes({ 0, 33, 69 }, offsets);
-			Assert::AreEqual<std::int64_t>(101, LayoutGeometry::CalculateSpanSize(sizes, gaps, 0, 3));
+			Assert::AreEqual<std::int64_t>(101, Geometry::CalculateSpanSize(sizes, gaps, 0, 3));
 		}
 
 		TEST_METHOD(AlignmentUsesPreferredSizeAndCellEdges)
 		{
-			auto result = LayoutGeometry::Align(
+			auto result = Geometry::Align(
 				{ .X = 10, .Y = 20, .Width = 100, .Height = 50 },
 				{ .Width = 30, .Height = 10 },
 				{

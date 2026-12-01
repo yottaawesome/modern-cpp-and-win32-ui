@@ -2,7 +2,7 @@ export module ModernWin32.Layout:Types;
 import std;
 import :Common;
 
-export namespace MultiControlSamples
+export namespace WindowLayout
 {
 	enum class GridTrackSizing
 	{

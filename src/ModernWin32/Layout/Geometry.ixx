@@ -1,10 +1,10 @@
 export module ModernWin32.Layout:Geometry;
 import std;
+import ModernWin32.Dpi;
 import :Common;
-import :Dimensions;
 import :Types;
 
-export namespace MultiControlSamples::LayoutGeometry
+export namespace WindowLayout::Geometry
 {
 	struct Size
 	{
@@ -48,7 +48,7 @@ export namespace MultiControlSamples::LayoutGeometry
 		auto sizes = std::vector<std::int64_t>(static_cast<std::size_t>(trackCount));
 		for (auto track = std::int32_t{}; track < trackCount; ++track)
 			if (tracks[track].Sizing == GridTrackSizing::Dip)
-				sizes[track] = ClampSize(DipToPixels(tracks[track].Value, dpi));
+				sizes[track] = ClampSize(Dpi::ToPixels(tracks[track].Value, dpi));
 
 		for (const auto& item : items)
 			if (item.Span == 1 and tracks[item.Start].Sizing == GridTrackSizing::Auto)

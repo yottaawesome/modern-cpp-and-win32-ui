@@ -122,9 +122,9 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Error\Error.ixx" />
+    <ClCompile Include="Dpi\Dpi.ixx" />
     <ClCompile Include="Layout\BasicLayout.ixx" />
     <ClCompile Include="Layout\Common.ixx" />
-    <ClCompile Include="Layout\Dimensions.ixx" />
     <ClCompile Include="Layout\Geometry.ixx" />
     <ClCompile Include="Layout\GridLayout.ixx" />
     <ClCompile Include="Layout\Layout.ixx" />

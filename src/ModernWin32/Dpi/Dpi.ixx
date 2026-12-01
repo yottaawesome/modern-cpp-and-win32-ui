@@ -1,11 +1,11 @@
-export module ModernWin32.Layout:Dimensions;
+export module ModernWin32.Dpi;
 import std;
 import Win32;
 
-export namespace MultiControlSamples
+export namespace Dpi
 {
 	[[nodiscard]]
-	constexpr auto DipToPixels(int value, unsigned dpi) noexcept -> int
+	constexpr auto ToPixels(int value, unsigned dpi) noexcept -> int
 	{
 		return Win32::MulDiv(value, static_cast<int>(dpi), 96);
 	}
@@ -26,7 +26,7 @@ export namespace MultiControlSamples
 		int Bottom = 0;
 	};
 
-	struct DipDimensions
+	struct Dimensions
 	{
 		int X = 0;
 		int Y = 0;
@@ -37,10 +37,10 @@ export namespace MultiControlSamples
 		auto ToPixelDimensions(unsigned dpi) const noexcept -> PixelDimensions
 		{
 			return PixelDimensions{
-				.X = DipToPixels(X, dpi),
-				.Y = DipToPixels(Y, dpi),
-				.Width = static_cast<unsigned>(DipToPixels(Width, dpi)),
-				.Height = static_cast<unsigned>(DipToPixels(Height, dpi))
+				.X = ToPixels(X, dpi),
+				.Y = ToPixels(Y, dpi),
+				.Width = static_cast<unsigned>(ToPixels(Width, dpi)),
+				.Height = static_cast<unsigned>(ToPixels(Height, dpi))
 			};
 		}
 
@@ -48,10 +48,10 @@ export namespace MultiControlSamples
 		auto ToPixelRect(unsigned dpi) const noexcept -> PixelRect
 		{
 			return PixelRect{
-				.Left = DipToPixels(X, dpi),
-				.Top = DipToPixels(Y, dpi),
-				.Right = DipToPixels(X + static_cast<int>(Width), dpi),
-				.Bottom = DipToPixels(Y + static_cast<int>(Height), dpi)
+				.Left = ToPixels(X, dpi),
+				.Top = ToPixels(Y, dpi),
+				.Right = ToPixels(X + static_cast<int>(Width), dpi),
+				.Bottom = ToPixels(Y + static_cast<int>(Height), dpi)
 			};
 		}
 	};

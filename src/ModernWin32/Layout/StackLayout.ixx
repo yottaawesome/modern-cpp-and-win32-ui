@@ -4,7 +4,7 @@ import Win32;
 import ModernWin32.Error;
 import :Common;
 
-export namespace MultiControlSamples
+export namespace WindowLayout
 {
 	struct StackItemOptions
 	{
@@ -58,7 +58,7 @@ export namespace MultiControlSamples
 			{
 				auto parent = Win32::GetParent(placement.Window);
 				auto rect = MapBounds(referenceRect, nullptr, parent);
-				auto current = GetBounds(placement.Window, LayoutBounds::Outer, parent);
+				auto current = GetBounds(placement.Window, Bounds::Outer, parent);
 				auto width = ClampSize(static_cast<std::int64_t>(current.right) - current.left);
 				auto height = ClampSize(static_cast<std::int64_t>(current.bottom) - current.top);
 				auto availableWidth = ClampSize(

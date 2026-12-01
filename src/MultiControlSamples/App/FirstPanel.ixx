@@ -1,6 +1,7 @@
 export module MultiControlSamples:App.FirstPanel;
 import stdx;
 import Win32;
+import ModernWin32.Dpi;
 import :Panel;
 import ModernWin32.Layout;
 import :Controls;
@@ -20,12 +21,12 @@ export namespace MultiControlSamples
 		{
 			self.m_panel.ResizeToParent(0, 0, 0, 0);
 
-			UniformRowLayout{ self.m_panel.GetHwnd(), LayoutBounds::Client }
+			WindowLayout::UniformRowLayout{ self.m_panel.GetHwnd(), WindowLayout::Bounds::Client }
 				.Rows({
-					GridTrack::Dip(15),
-					GridTrack::Dip(30),
-					GridTrack::Dip(50),
-					GridTrack::Dip(50)
+					WindowLayout::GridTrack::Dip(15),
+					WindowLayout::GridTrack::Dip(30),
+					WindowLayout::GridTrack::Dip(50),
+					WindowLayout::GridTrack::Dip(50)
 				})
 				.Columns({ 1, 1, 3, 3 })
 				.PaddingDip({ .Left = 10, .Top = 10, .Right = 10, .Bottom = 10 })
@@ -85,21 +86,21 @@ export namespace MultiControlSamples
 
 		ProgressBarControl m_progressBar =
 			ProgressBarControl::CreateArgs{
-				.X = DipToPixels(10, m_panel.GetDpi()),
-				.Y = DipToPixels(10, m_panel.GetDpi()),
-				.Width = static_cast<unsigned>(DipToPixels(300, m_panel.GetDpi())),
-				.Height = static_cast<unsigned>(DipToPixels(30, m_panel.GetDpi())),
+				.X = Dpi::ToPixels(10, m_panel.GetDpi()),
+				.Y = Dpi::ToPixels(10, m_panel.GetDpi()),
+				.Width = static_cast<unsigned>(Dpi::ToPixels(300, m_panel.GetDpi())),
+				.Height = static_cast<unsigned>(Dpi::ToPixels(30, m_panel.GetDpi())),
 				.Parent = m_panel.GetHwnd()
 			};
 
-		DipDimensions m_buttonDims{ 10, 50, 110, 80 };
+		Dpi::Dimensions m_buttonDims{ 10, 50, 110, 80 };
 		ButtonControl m_incrementButton =
 			ButtonControl::CreateArgs{
 				.TitleOrText = L"Increment",
-				.X = DipToPixels(m_buttonDims.X, m_panel.GetDpi()),
-				.Y = DipToPixels(m_buttonDims.Y, m_panel.GetDpi()),
-				.Width = static_cast<unsigned>(DipToPixels(m_buttonDims.Width, m_panel.GetDpi())),
-				.Height = static_cast<unsigned>(DipToPixels(m_buttonDims.Height, m_panel.GetDpi())),
+				.X = Dpi::ToPixels(m_buttonDims.X, m_panel.GetDpi()),
+				.Y = Dpi::ToPixels(m_buttonDims.Y, m_panel.GetDpi()),
+				.Width = static_cast<unsigned>(Dpi::ToPixels(m_buttonDims.Width, m_panel.GetDpi())),
+				.Height = static_cast<unsigned>(Dpi::ToPixels(m_buttonDims.Height, m_panel.GetDpi())),
 				.Parent = m_panel.GetHwnd(),
 				.OnClick = 
 					[this] 
@@ -111,10 +112,10 @@ export namespace MultiControlSamples
 		ButtonControl m_decrementButton =
 			ButtonControl::CreateArgs{
 				.TitleOrText = L"Decrement",
-				.X = DipToPixels(m_buttonDims.X, m_panel.GetDpi()),
-				.Y = DipToPixels(m_buttonDims.Y, m_panel.GetDpi()),
-				.Width = static_cast<unsigned>(DipToPixels(m_buttonDims.Width, m_panel.GetDpi())),
-				.Height = static_cast<unsigned>(DipToPixels(m_buttonDims.Height, m_panel.GetDpi())),
+				.X = Dpi::ToPixels(m_buttonDims.X, m_panel.GetDpi()),
+				.Y = Dpi::ToPixels(m_buttonDims.Y, m_panel.GetDpi()),
+				.Width = static_cast<unsigned>(Dpi::ToPixels(m_buttonDims.Width, m_panel.GetDpi())),
+				.Height = static_cast<unsigned>(Dpi::ToPixels(m_buttonDims.Height, m_panel.GetDpi())),
 				.Parent = m_panel.GetHwnd(),
 				.OnClick = 
 					[this] 
@@ -126,10 +127,10 @@ export namespace MultiControlSamples
 		ButtonControl m_marqueeModeButton =
 			ButtonControl::CreateArgs{
 				.TitleOrText = L"Marquee Mode",
-				.X = DipToPixels(m_buttonDims.X, m_panel.GetDpi()),
-				.Y = DipToPixels(m_buttonDims.Y, m_panel.GetDpi()),
-				.Width = static_cast<unsigned>(DipToPixels(m_buttonDims.Width, m_panel.GetDpi())),
-				.Height = static_cast<unsigned>(DipToPixels(m_buttonDims.Height, m_panel.GetDpi())),
+				.X = Dpi::ToPixels(m_buttonDims.X, m_panel.GetDpi()),
+				.Y = Dpi::ToPixels(m_buttonDims.Y, m_panel.GetDpi()),
+				.Width = static_cast<unsigned>(Dpi::ToPixels(m_buttonDims.Width, m_panel.GetDpi())),
+				.Height = static_cast<unsigned>(Dpi::ToPixels(m_buttonDims.Height, m_panel.GetDpi())),
 				.Parent = m_panel.GetHwnd(),
 				.OnClick = 
 					[this] 
@@ -143,10 +144,10 @@ export namespace MultiControlSamples
 		ButtonControl m_setErrorButton =
 			ButtonControl::CreateArgs{
 				.TitleOrText = L"Set Error",
-				.X = DipToPixels(m_buttonDims.X, m_panel.GetDpi()),
-				.Y = DipToPixels(m_buttonDims.Y, m_panel.GetDpi()),
-				.Width = static_cast<unsigned>(DipToPixels(m_buttonDims.Width, m_panel.GetDpi())),
-				.Height = static_cast<unsigned>(DipToPixels(m_buttonDims.Height, m_panel.GetDpi())),
+				.X = Dpi::ToPixels(m_buttonDims.X, m_panel.GetDpi()),
+				.Y = Dpi::ToPixels(m_buttonDims.Y, m_panel.GetDpi()),
+				.Width = static_cast<unsigned>(Dpi::ToPixels(m_buttonDims.Width, m_panel.GetDpi())),
+				.Height = static_cast<unsigned>(Dpi::ToPixels(m_buttonDims.Height, m_panel.GetDpi())),
 				.Parent = m_panel.GetHwnd(),
 				.OnClick =
 					[this]
@@ -158,10 +159,10 @@ export namespace MultiControlSamples
 		ButtonControl m_setPausedButton =
 			ButtonControl::CreateArgs{
 				.TitleOrText = L"Set Paused",
-				.X = DipToPixels(m_buttonDims.X, m_panel.GetDpi()),
-				.Y = DipToPixels(m_buttonDims.Y, m_panel.GetDpi()),
-				.Width = static_cast<unsigned>(DipToPixels(m_buttonDims.Width, m_panel.GetDpi())),
-				.Height = static_cast<unsigned>(DipToPixels(m_buttonDims.Height, m_panel.GetDpi())),
+				.X = Dpi::ToPixels(m_buttonDims.X, m_panel.GetDpi()),
+				.Y = Dpi::ToPixels(m_buttonDims.Y, m_panel.GetDpi()),
+				.Width = static_cast<unsigned>(Dpi::ToPixels(m_buttonDims.Width, m_panel.GetDpi())),
+				.Height = static_cast<unsigned>(Dpi::ToPixels(m_buttonDims.Height, m_panel.GetDpi())),
 				.Parent = m_panel.GetHwnd(),
 				.OnClick =
 					[this]
@@ -173,10 +174,10 @@ export namespace MultiControlSamples
 		ButtonControl m_setNormalButton =
 			ButtonControl::CreateArgs{
 				.TitleOrText = L"Set Normal",
-				.X = DipToPixels(m_buttonDims.X, m_panel.GetDpi()),
-				.Y = DipToPixels(m_buttonDims.Y, m_panel.GetDpi()),
-				.Width = static_cast<unsigned>(DipToPixels(m_buttonDims.Width, m_panel.GetDpi())),
-				.Height = static_cast<unsigned>(DipToPixels(m_buttonDims.Height, m_panel.GetDpi())),
+				.X = Dpi::ToPixels(m_buttonDims.X, m_panel.GetDpi()),
+				.Y = Dpi::ToPixels(m_buttonDims.Y, m_panel.GetDpi()),
+				.Width = static_cast<unsigned>(Dpi::ToPixels(m_buttonDims.Width, m_panel.GetDpi())),
+				.Height = static_cast<unsigned>(Dpi::ToPixels(m_buttonDims.Height, m_panel.GetDpi())),
 				.Parent = m_panel.GetHwnd(),
 				.OnClick =
 					[this]

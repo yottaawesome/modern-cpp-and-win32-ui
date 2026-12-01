@@ -4,23 +4,23 @@ import Win32;
 import ModernWin32.Error;
 import :Common;
 
-export namespace MultiControlSamples
+export namespace WindowLayout
 {
 	template<typename TLayoutBounds>
-	class Layout
+	class BasicLayout
 	{
 	public:
 		// Snapshots geometry without owning either window; Apply() commits the result.
-		Layout(Win32::HWND window, Win32::HWND referenceWindow, TLayoutBounds bounds)
-			: Layout{ window, nullptr, GetBounds(referenceWindow, bounds, nullptr) }
+		BasicLayout(Win32::HWND window, Win32::HWND referenceWindow, TLayoutBounds bounds)
+			: BasicLayout{ window, nullptr, GetBounds(referenceWindow, bounds, nullptr) }
 		{}
 
 		// referenceRect uses coordinateWindow's client coordinates, or screen coordinates when null.
-		Layout(Win32::HWND window, Win32::HWND coordinateWindow, Win32::RECT referenceRect)
+		BasicLayout(Win32::HWND window, Win32::HWND coordinateWindow, Win32::RECT referenceRect)
 			: m_window{ window }
 		{
 			auto parent = Win32::GetParent(window);
-			auto rect = GetBounds(window, LayoutBounds::Outer, parent);
+			auto rect = GetBounds(window, Bounds::Outer, parent);
 			m_referenceRect = MapBounds(referenceRect, coordinateWindow, parent);
 			m_x = rect.left;
 			m_y = rect.top;
@@ -28,48 +28,48 @@ export namespace MultiControlSamples
 			m_height = ClampSize(static_cast<std::int64_t>(rect.bottom) - rect.top);
 		}
 
-		auto AlignRight(std::int32_t margin = 0) noexcept -> Layout&
+		auto AlignRight(std::int32_t margin = 0) noexcept -> BasicLayout&
 		{
 			m_x = static_cast<std::int64_t>(m_referenceRect.right) - m_width - margin;
 			return *this;
 		}
 
-		auto AlignLeft(std::int32_t margin = 0) noexcept -> Layout&
+		auto AlignLeft(std::int32_t margin = 0) noexcept -> BasicLayout&
 		{
 			m_x = static_cast<std::int64_t>(m_referenceRect.left) + margin;
 			return *this;
 		}
 
-		auto AlignBottom(std::int32_t margin = 0) noexcept -> Layout&
+		auto AlignBottom(std::int32_t margin = 0) noexcept -> BasicLayout&
 		{
 			m_y = static_cast<std::int64_t>(m_referenceRect.bottom) - m_height - margin;
 			return *this;
 		}
 
-		auto AlignTop(std::int32_t margin = 0) noexcept -> Layout&
+		auto AlignTop(std::int32_t margin = 0) noexcept -> BasicLayout&
 		{
 			m_y = static_cast<std::int64_t>(m_referenceRect.top) + margin;
 			return *this;
 		}
 
-		auto SizeToWidth(std::int32_t reduction = 0) noexcept -> Layout&
+		auto SizeToWidth(std::int32_t reduction = 0) noexcept -> BasicLayout&
 		{
 			m_width = ClampSize(static_cast<std::int64_t>(m_referenceRect.right) - m_referenceRect.left - reduction);
 			return *this;
 		}
 
-		auto SizeToHeight(std::int32_t reduction = 0) noexcept -> Layout&
+		auto SizeToHeight(std::int32_t reduction = 0) noexcept -> BasicLayout&
 		{
 			m_height = ClampSize(static_cast<std::int64_t>(m_referenceRect.bottom) - m_referenceRect.top - reduction);
 			return *this;
 		}
 
-		auto SizeTo(std::int32_t widthReduction = 0, std::int32_t heightReduction = 0) noexcept -> Layout&
+		auto SizeTo(std::int32_t widthReduction = 0, std::int32_t heightReduction = 0) noexcept -> BasicLayout&
 		{
 			return SizeToWidth(widthReduction).SizeToHeight(heightReduction);
 		}
 
-		auto FillWidth(Margins margins = {}) noexcept -> Layout&
+		auto FillWidth(Margins margins = {}) noexcept -> BasicLayout&
 		{
 			m_x = static_cast<std::int64_t>(m_referenceRect.left) + margins.Left;
 			m_width = ClampSize(
@@ -77,7 +77,7 @@ export namespace MultiControlSamples
 			return *this;
 		}
 
-		auto FillHeight(Margins margins = {}) noexcept -> Layout&
+		auto FillHeight(Margins margins = {}) noexcept -> BasicLayout&
 		{
 			m_y = static_cast<std::int64_t>(m_referenceRect.top) + margins.Top;
 			m_height = ClampSize(
@@ -85,7 +85,7 @@ export namespace MultiControlSamples
 			return *this;
 		}
 
-		auto Fill(Margins margins = {}) noexcept -> Layout&
+		auto Fill(Margins margins = {}) noexcept -> BasicLayout&
 		{
 			return FillWidth(margins).FillHeight(margins);
 		}
