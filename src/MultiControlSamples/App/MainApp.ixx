@@ -7,6 +7,7 @@ import :CustomWindow;
 import :TopLevelWindow;
 import :Controls;
 import :Panel;
+import :Error;
 import :Font;
 import :Util;
 
@@ -26,11 +27,17 @@ export namespace MultiControlSamples
 		auto Run() -> int
 		{
 			auto msg = Win32::MSG{};
-			while (Win32::GetMessageW(&msg, nullptr, 0, 0))
+			while (true)
 			{
+				auto result = Win32::GetMessageW(&msg, nullptr, 0, 0);
+				if (not result)
+					break;
+				if (result == -1)
+					throw Error::RuntimeError{ "Error retrieving message from the message queue" };
 				Win32::TranslateMessage(&msg);
 				Win32::DispatchMessageW(&msg);
 			}
+
 			return static_cast<int>(msg.wParam);
 		}
 
