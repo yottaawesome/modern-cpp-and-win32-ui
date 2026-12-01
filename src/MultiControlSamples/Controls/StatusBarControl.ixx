@@ -8,19 +8,21 @@ export namespace MultiControlSamples
 	class StatusBar
 	{
 	public:
-		static inline constexpr auto HasTitleOrText = false;
-
-		StatusBar() = default;
-
-		[[nodiscard]]
-		constexpr auto GetDefaultParams(this auto&&) noexcept -> ControlParams
+		struct CreateArgs
 		{
-			return ControlParams{
-				.ClassName = Win32::WindowClasses::StatusBar,
-				.Style = Win32::StatusBar::Styles::SizeGrip,
-				.ExtendedStyle = 0
-			};
-		}
+			unsigned ControlId = NextControlId();
+			int X = 0;
+			int Y = 0;
+			unsigned Width = 0;
+			unsigned Height = 0;
+			Win32::HWND Parent = nullptr;
+			std::wstring ClassName = Win32::WindowClasses::StatusBar;
+			Win32::DWORD Style = Win32::StatusBar::Styles::SizeGrip;
+			Win32::DWORD ExtendedStyle = 0;
+		};
+
+		StatusBar(const CreateArgs&) {};
+		StatusBar() = default;
 
 		auto Split(this auto&& self, std::same_as<int> auto...sizes) -> decltype(self)
 		{

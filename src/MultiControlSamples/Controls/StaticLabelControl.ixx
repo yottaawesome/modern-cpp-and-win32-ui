@@ -8,16 +8,21 @@ export namespace MultiControlSamples
 	class StaticLabel
 	{
 	public:
-		static inline constexpr auto HasTitleOrText = true;
-
-		constexpr auto GetDefaultParams(this auto&&) noexcept -> ControlParams
+		struct CreateArgs
 		{
-			return ControlParams{
-				.ClassName = Win32::WindowClasses::Static,
-				.Style = 0,
-				.ExtendedStyle = 0
-			};
-		}
+			unsigned ControlId = NextControlId();
+			std::wstring TitleOrText;
+			int X = 0;
+			int Y = 0;
+			Win32::DWORD Width = 0;
+			Win32::DWORD Height = 0;
+			Win32::HWND Parent = nullptr;
+			std::wstring ClassName = Win32::WindowClasses::Static;
+			Win32::DWORD Style = 0;
+			Win32::DWORD ExtendedStyle = 0;
+		};
+
+		StaticLabel(const CreateArgs&) {};
 
 		auto HandleMessage(
 			this auto&& self, 

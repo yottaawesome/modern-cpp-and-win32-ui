@@ -9,17 +9,20 @@ export namespace MultiControlSamples
 	class ProgressBarBase
 	{
 	public:
-		static inline constexpr auto HasTitleOrText = false;
-
-		[[nodiscard]]
-		constexpr auto GetDefaultParams(this auto&&) noexcept -> ControlParams
+		struct CreateArgs
 		{
-			return ControlParams{
-				.ClassName = Win32::WindowClasses::ProgressBar,
-				.Style = Win32::ProgressBar::Styles::Smooth,
-				.ExtendedStyle = 0
-			};
-		}
+			unsigned ControlId = NextControlId();
+			int X = 0;
+			int Y = 0;
+			unsigned Width = 0;
+			unsigned Height = 0;
+			Win32::HWND Parent = nullptr;
+			std::wstring ClassName = Win32::WindowClasses::ProgressBar;
+			Win32::DWORD Style = Win32::ProgressBar::Styles::Smooth;
+			Win32::DWORD ExtendedStyle = 0;
+		};
+
+		ProgressBarBase(const CreateArgs&) {};
 
 		auto SetRange(this auto&& self, unsigned min, unsigned max) noexcept -> decltype(self)
 		{

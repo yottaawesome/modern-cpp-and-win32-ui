@@ -5,20 +5,6 @@ import :Error;
 
 export namespace MultiControlSamples
 {
-	struct CreateControlArgs
-	{
-		unsigned ControlId = 0;
-		std::wstring ClassName = L"";
-		std::wstring Title = L"";
-		Win32::DWORD ExtendedStyle = 0;
-		Win32::DWORD Style = 0;
-		int X = 0;
-		int Y = 0;
-		unsigned Width = 0;
-		unsigned Height = 0;
-		Win32::HWND Parent = nullptr;
-	};
-
 	auto NextControlId() -> unsigned
 	{
 		static auto s_nextControlId = 1u;
@@ -33,21 +19,35 @@ export namespace MultiControlSamples
 	};
 
 	template<typename T>
+	concept CreateArgsLike = requires(T t)
+	{
+		{ t.ControlId } -> std::convertible_to<unsigned>;
+		{ t.X } -> std::convertible_to<int>;
+		{ t.Y } -> std::convertible_to<int>;
+		{ t.Width } -> std::convertible_to<Win32::DWORD>;
+		{ t.Height } -> std::convertible_to<Win32::DWORD>;
+		{ t.Parent } -> std::convertible_to<Win32::HWND>;
+	};
+
+	template<typename T>
 	concept ControlBaseType = requires(T t)
 	{
-		{ t.GetDefaultParams() } -> std::same_as<ControlParams>;
 		{ t.HandleMessage(
 			std::declval<Win32::HWND>(), 
 			std::declval<Win32::UINT>(), 
 			std::declval<Win32::WPARAM>(), 
 			std::declval<Win32::LPARAM>()) 
 		} -> std::same_as<Win32::LRESULT>;
-		{ t.HasTitleOrText } -> std::convertible_to<bool>;
+		typename T::CreateArgs;
+		requires CreateArgsLike<typename T::CreateArgs>;
 	};
 
 	template<ControlBaseType TDerived>
 	class ControlWindow : public TDerived
 	{
+	public:
+		using CreateArgs = typename TDerived::CreateArgs;
+
 	public:
 		~ControlWindow()
 		{
@@ -61,52 +61,50 @@ export namespace MultiControlSamples
 		ControlWindow(ControlWindow&&) = delete;
 		auto operator=(ControlWindow&&) -> ControlWindow& = delete;
 
-		ControlWindow(
-			Win32::HWND parent,
-			int x, int y,
-			unsigned width, unsigned height,
-			auto&&... args
-		) requires (not TDerived::HasTitleOrText)
-			: TDerived{ std::forward<decltype(args)>(args)... }
+		ControlWindow(CreateArgs&& args, auto&&... additionalArgs) 
+			requires std::constructible_from<TDerived, decltype(args), decltype(additionalArgs)...>
+			: TDerived{ std::forward<decltype(args)>(args), std::forward<decltype(additionalArgs)>(additionalArgs)... }
 		{
-			auto defaultParams = this->GetDefaultParams();
 			Initialize(
-				CreateControlArgs{
-					.ControlId = NextControlId(),
-					.ClassName = defaultParams.ClassName,
-					.ExtendedStyle = defaultParams.ExtendedStyle,
-					.Style = defaultParams.Style,
-					.X = x,
-					.Y = y,
-					.Width = width,
-					.Height = height,
-					.Parent = parent,
-				});
+				args.ControlId,
+				args.ClassName,
+				[](CreateArgs& args) static noexcept -> std::wstring
+				{
+					if constexpr (requires { args.TitleOrText; })
+						return args.TitleOrText;
+					return {};
+				}(args),
+				args.ExtendedStyle,
+				args.Style,
+				args.X,
+				args.Y,
+				args.Width,
+				args.Height,
+				args.Parent
+			);
 		}
 
-		ControlWindow(
-			Win32::HWND parent, 
-			const std::wstring& title, 
-			int x, int y, 
-			unsigned width, unsigned height,
-			auto&&... args
-		) requires (TDerived::HasTitleOrText) 
-			: TDerived{ std::forward<decltype(args)>(args)... }
+		ControlWindow(const CreateArgs& args, auto&&... additionalArgs) 
+			requires std::constructible_from<TDerived, decltype(args), decltype(additionalArgs)...>
+			: TDerived{ args, std::forward<decltype(additionalArgs)>(additionalArgs)... }
 		{
-			auto defaultParams = this->GetDefaultParams();
 			Initialize(
-				CreateControlArgs{
-					.ControlId = NextControlId(),
-					.ClassName = defaultParams.ClassName,
-					.Title = title,
-					.ExtendedStyle = defaultParams.ExtendedStyle,
-					.Style = defaultParams.Style,
-					.X = x,
-					.Y = y,
-					.Width = width,
-					.Height = height,
-					.Parent = parent,
-				});
+				args.ControlId,
+				args.ClassName,
+				[](CreateArgs& args) static noexcept -> std::wstring
+				{
+					if constexpr (requires { args.TitleOrText; })
+						return args.TitleOrText;
+					return {};
+				}(args),
+				args.ExtendedStyle,
+				args.Style,
+				args.X,
+				args.Y,
+				args.Width,
+				args.Height,
+				args.Parent
+			);
 		}
 
 	public:
@@ -140,24 +138,39 @@ export namespace MultiControlSamples
 		}
 
 	protected:
-		auto Initialize(this auto&& self, const CreateControlArgs& args) -> decltype(self)
+		auto Initialize(
+			this auto&& self, 
+			unsigned controlId,
+			const std::wstring& className,
+			const std::wstring& title,
+			Win32::DWORD extendedStyle,
+			Win32::DWORD style,
+			int x,
+			int y,
+			Win32::DWORD width,
+			Win32::DWORD height,
+			Win32::HWND parent
+		) -> decltype(self)
 		{
-			self.m_hwnd = Win32::CreateWindowExW(
-				args.ExtendedStyle,
-				args.ClassName.data(),
-				args.Title.data(),
-				Win32::WindowStyles::Child | Win32::WindowStyles::Visible | args.Style,
-				args.X,
-				args.Y,
-				args.Width,
-				args.Height,
-				args.Parent,
-				reinterpret_cast<Win32::HMENU>(static_cast<Win32::ULONG_PTR>(args.ControlId)),
-				Win32::GetModuleHandleW(nullptr),
-				&self
-			);
+			self.m_hwnd = 
+				Win32::CreateWindowExW(
+					extendedStyle,
+					className.data(),
+					title.data(),
+					Win32::WindowStyles::Child | Win32::WindowStyles::Visible | style,
+					x,
+					y,
+					width,
+					height,
+					parent,
+					reinterpret_cast<Win32::HMENU>(static_cast<Win32::ULONG_PTR>(controlId)),
+					Win32::GetModuleHandleW(nullptr),
+					&self
+				);
 			if (not self.m_hwnd)
+			{
 				throw Error::Win32Error{ Win32::GetLastError(), "Failed to create window" };
+			}
 			if (not Win32::SetWindowSubclass(self.m_hwnd, ControlProc, 0, reinterpret_cast<Win32::DWORD_PTR>(&self)))
 			{
 				Win32::DestroyWindow(std::exchange(self.m_hwnd, nullptr));

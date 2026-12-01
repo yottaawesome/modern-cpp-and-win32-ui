@@ -59,62 +59,66 @@ export namespace MultiControlSamples
 	private:
 		Win32::HWND m_parent = nullptr;
 
-		PanelWindow m_panel{
+		PanelWindow m_panel =
 			PanelWindow::CreateArgs{
 				.X = 0,
 				.Y = 0,
 				.Width = 800,
 				.Height = 500,
 				.Parent = m_parent
-			}
-		};
+			};
 
-		StaticLabelControl m_titleLabel{
-			m_panel.GetHwnd(),
-			L"Progress Bar Samples",
-			0,
-			0,
-			300, 
-			30
-		};
+		StaticLabelControl m_titleLabel =
+			StaticLabelControl::CreateArgs{
+				.TitleOrText = L"Progress Bar Samples",
+				.X = 0,
+				.Y = 0,
+				.Width = 300,
+				.Height = 30,
+				.Parent = m_panel.GetHwnd()
+			};
 
-		ProgressBarControl m_progressBar{
-			m_panel.GetHwnd(), 
-			DipToPixels(10, m_panel.GetDpi()),
-			DipToPixels(10, m_panel.GetDpi()), 
-			static_cast<unsigned>(DipToPixels(300, m_panel.GetDpi())),
-			static_cast<unsigned>(DipToPixels(30, m_panel.GetDpi()))
-		};
+		ProgressBarControl m_progressBar =
+			ProgressBarControl::CreateArgs{
+				.X = DipToPixels(10, m_panel.GetDpi()),
+				.Y = DipToPixels(10, m_panel.GetDpi()),
+				.Width = static_cast<unsigned>(DipToPixels(300, m_panel.GetDpi())),
+				.Height = static_cast<unsigned>(DipToPixels(30, m_panel.GetDpi())),
+				.Parent = m_panel.GetHwnd()
+			};
 
 		DipDimensions m_buttonDims{ 10, 50, 110, 80 };
-		ButtonControl m_incrementButton{
-			m_panel.GetHwnd(),
-			L"Increment", 
-			DipToPixels(m_buttonDims.X, m_panel.GetDpi()),
-			DipToPixels(m_buttonDims.Y, m_panel.GetDpi()),
-			static_cast<unsigned>(DipToPixels(m_buttonDims.Width, m_panel.GetDpi())),
-			static_cast<unsigned>(DipToPixels(m_buttonDims.Height, m_panel.GetDpi())),
-			[this] { m_progressBar.AdvanceIncrement(); } 
-		};
+		ButtonControl m_incrementButton =
+			ButtonControl::CreateArgs{
+				.TitleOrText = L"Increment",
+				.X = DipToPixels(m_buttonDims.X, m_panel.GetDpi()),
+				.Y = DipToPixels(m_buttonDims.Y, m_panel.GetDpi()),
+				.Width = static_cast<unsigned>(DipToPixels(m_buttonDims.Width, m_panel.GetDpi())),
+				.Height = static_cast<unsigned>(DipToPixels(m_buttonDims.Height, m_panel.GetDpi())),
+				.Parent = m_panel.GetHwnd(),
+				.OnClick = [this] { m_progressBar.AdvanceIncrement(); }
+			};
 
-		ButtonControl m_decrementButton{
-			m_panel.GetHwnd(),
-			L"Decrement",
-			DipToPixels(m_buttonDims.X, m_panel.GetDpi()),
-			DipToPixels(m_buttonDims.Y, m_panel.GetDpi()),
-			static_cast<unsigned>(DipToPixels(m_buttonDims.Width, m_panel.GetDpi())),
-			static_cast<unsigned>(DipToPixels(m_buttonDims.Height, m_panel.GetDpi())),
-			[this] { m_progressBar.Decrement(10); }
-		};
+		ButtonControl m_decrementButton =
+			ButtonControl::CreateArgs{
+				.TitleOrText = L"Decrement",
+				.X = DipToPixels(m_buttonDims.X, m_panel.GetDpi()),
+				.Y = DipToPixels(m_buttonDims.Y, m_panel.GetDpi()),
+				.Width = static_cast<unsigned>(DipToPixels(m_buttonDims.Width, m_panel.GetDpi())),
+				.Height = static_cast<unsigned>(DipToPixels(m_buttonDims.Height, m_panel.GetDpi())),
+				.Parent = m_panel.GetHwnd(),
+				.OnClick = [this] { m_progressBar.Decrement(10); }
+			};
 
-		ButtonControl m_marqueeModeButton{
-			m_panel.GetHwnd(),
-			L"Marquee Mode",
-			DipToPixels(m_buttonDims.X, m_panel.GetDpi()),
-			DipToPixels(m_buttonDims.Y, m_panel.GetDpi()),
-			static_cast<unsigned>(DipToPixels(m_buttonDims.Width, m_panel.GetDpi())),
-			static_cast<unsigned>(DipToPixels(m_buttonDims.Height, m_panel.GetDpi())),
-			[this] { m_progressBar.SetMarquee(not m_progressBar.IsMarqueeEnabled(), 30); }
-		};
+		ButtonControl m_marqueeModeButton =
+			ButtonControl::CreateArgs{
+				.TitleOrText = L"Marquee Mode",
+				.X = DipToPixels(m_buttonDims.X, m_panel.GetDpi()),
+				.Y = DipToPixels(m_buttonDims.Y, m_panel.GetDpi()),
+				.Width = static_cast<unsigned>(DipToPixels(m_buttonDims.Width, m_panel.GetDpi())),
+				.Height = static_cast<unsigned>(DipToPixels(m_buttonDims.Height, m_panel.GetDpi())),
+				.Parent = m_panel.GetHwnd(),
+				.OnClick = [this] { m_progressBar.SetMarquee(not m_progressBar.IsMarqueeEnabled(), 30); }
+			};
 	};
 }

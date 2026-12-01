@@ -8,22 +8,31 @@ export namespace MultiControlSamples
 	class Button
 	{
 	public:
-		static inline constexpr auto HasTitleOrText = true;
+		struct CreateArgs
+		{
+			unsigned ControlId = NextControlId();
+			std::wstring TitleOrText;
+			int X = 0;
+			int Y = 0;
+			unsigned Width = 0;
+			unsigned Height = 0;
+			Win32::HWND Parent = nullptr;
+			std::wstring ClassName = Win32::WindowClasses::Button;
+			Win32::DWORD Style = Win32::Button::Styles::DefPushButton;
+			Win32::DWORD ExtendedStyle = 0;
+
+			std::move_only_function<auto()->void> OnClick;
+		};
 
 		std::move_only_function<auto()->void> OnClick;
 		
+		Button(CreateArgs&& args) 
+			: OnClick{ std::move(args.OnClick) }
+		{ }
+
 		Button(std::move_only_function<auto()->void> onClick)
 			: OnClick{ std::move(onClick) }
 		{ }
-
-		constexpr auto GetDefaultParams(this auto&&) noexcept -> ControlParams
-		{
-			return ControlParams{
-				.ClassName = Win32::WindowClasses::Button,
-				.Style = Win32::Button::Styles::DefPushButton,
-				.ExtendedStyle = 0
-			};
-		}
 
 		auto HandleMessage(this auto&& self, Win32::HWND hwnd, Win32::UINT msg, Win32::WPARAM wParam, Win32::LPARAM lParam) -> Win32::LRESULT
 		{
