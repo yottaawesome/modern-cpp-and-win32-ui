@@ -8,6 +8,8 @@ A sample intended to demonstrate working with various native Win32 GUI windows, 
 
 Visual Studio 2026 with the `Desktop development with C++` workload is required. Make sure `MSVC AddressSanitizer` is enabled in Visual Studio's individual components, as the debug builds are instrumented for memory safety. I use the preview MSVC build tools (installed via the `MSVC Build Tools for x64/x86 (Preview)` Visual Studio component), but this is just a personal preference of mine that isn't strictly necessary and can be disabled in the project settings if you wish to use the current mainline MSVC build tools.
 
+The solution contains the `ModernWin32` static library, the `MultiControlSamples` executable, and a native C++ unit test project. Layout tests can be run through Visual Studio's Test Explorer.
+
 ## Concepts that will be covered
 
 * Using various native Win32 controls;

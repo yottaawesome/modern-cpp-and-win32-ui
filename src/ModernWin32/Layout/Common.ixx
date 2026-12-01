@@ -1,8 +1,7 @@
-export module MultiControlSamples:Layout.Common;
+export module ModernWin32.Layout:Common;
 import std;
 import Win32;
-import :Concepts;
-import :Error;
+import ModernWin32.Error;
 
 export namespace MultiControlSamples
 {
@@ -24,8 +23,8 @@ export namespace MultiControlSamples
 
 	namespace LayoutBounds
 	{
-		using ClientType = TagType<struct ClientTag>;
-		using OuterType = TagType<struct OuterTag>;
+		struct ClientType {};
+		struct OuterType {};
 
 		constexpr auto Client = ClientType{};
 		constexpr auto Outer = OuterType{};
@@ -54,24 +53,18 @@ export namespace MultiControlSamples
 		auto rect = Win32::RECT{};
 		auto coordinateWindow = Win32::HWND{};
 
-		Overload{
-			[&](LayoutBounds::ClientType) 
-			{ 
-				if (not Win32::GetClientRect(window, &rect))
-					throw Error::Win32Error{ Win32::GetLastError(), "Failed to retrieve layout client bounds" };
-				coordinateWindow = window;
-			},
-			[&](LayoutBounds::OuterType) 
-			{
-				if (not Win32::GetWindowRect(window, &rect))
-					throw Error::Win32Error{ Win32::GetLastError(), "Failed to retrieve layout window bounds" };
-				coordinateWindow = Win32::GetParent(window);
-			},
-			[]<typename T>(T) 
-			{ 
-				static_assert(FalseType<T>{}, "Unknown layout bounds"); 
-			}
-		}(bounds);
+		if constexpr (std::same_as<decltype(bounds), LayoutBounds::ClientType>)
+		{
+			if (not Win32::GetClientRect(window, &rect))
+				throw Error::Win32Error{ Win32::GetLastError(), "Failed to retrieve layout client bounds" };
+			coordinateWindow = window;
+		}
+		else
+		{
+			if (not Win32::GetWindowRect(window, &rect))
+				throw Error::Win32Error{ Win32::GetLastError(), "Failed to retrieve layout window bounds" };
+			coordinateWindow = Win32::GetParent(window);
+		}
 
 		return MapBounds(rect, coordinateWindow, parent);
 	}

@@ -2,7 +2,7 @@ export module MultiControlSamples:Font.FontFactory;
 import std;
 import Win32;
 import :Raii;
-import :Error;
+import ModernWin32.Error;
 
 export namespace MultiControlSamples
 {

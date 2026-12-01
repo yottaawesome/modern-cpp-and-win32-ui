@@ -1,7 +1,7 @@
 export module MultiControlSamples:CustomWindow;
 import std;
 import Win32;
-import :Error;
+import ModernWin32.Error;
 
 export namespace MultiControlSamples
 {

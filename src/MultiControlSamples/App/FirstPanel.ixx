@@ -2,7 +2,7 @@ export module MultiControlSamples:App.FirstPanel;
 import stdx;
 import Win32;
 import :Panel;
-import :Layout;
+import ModernWin32.Layout;
 import :Controls;
 
 export namespace MultiControlSamples

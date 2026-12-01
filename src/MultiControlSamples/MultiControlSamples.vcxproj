@@ -161,18 +161,10 @@
     <ClCompile Include="Controls\ControlWindow.ixx" />
     <ClCompile Include="Controls\StaticLabelControl.ixx" />
     <ClCompile Include="CustomWindows\CustomWindow.ixx" />
-    <ClCompile Include="Error\Error.ixx" />
     <ClCompile Include="Font\Font.ixx" />
     <ClCompile Include="Controls\ListViewControl.ixx" />
     <ClCompile Include="Font\FontFactory.ixx" />
     <ClCompile Include="Font\Fonts.ixx" />
-    <ClCompile Include="Layout\BasicLayout.ixx" />
-    <ClCompile Include="Layout\Common.ixx" />
-    <ClCompile Include="Layout\Dimensions.ixx" />
-    <ClCompile Include="Layout\GridLayout.ixx" />
-    <ClCompile Include="Layout\Layout.ixx" />
-    <ClCompile Include="Layout\StackLayout.ixx" />
-    <ClCompile Include="Layout\UniformRowLayout.ixx" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="CustomWindows\Panel.ixx" />
     <ClCompile Include="Raii\Raii.ixx" />
@@ -184,8 +176,12 @@
     <ClCompile Include="MultiControlSamples.ixx" />
     <ClCompile Include="Controls\TrackBarControl.ixx" />
     <ClCompile Include="Controls\TreeViewControl.ixx" />
-    <ClCompile Include="Platform\Win32.ixx" />
     <ClCompile Include="Util\Util.ixx" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ModernWin32\ModernWin32.vcxproj">
+      <Project>{08FE240E-91CB-452F-835F-C18DC6AED3CD}</Project>
+    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <Manifest Include="App.manifest" />

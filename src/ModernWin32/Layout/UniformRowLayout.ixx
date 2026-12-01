@@ -1,10 +1,11 @@
-export module MultiControlSamples:Layout.UniformRowLayout;
+export module ModernWin32.Layout:UniformRowLayout;
 import std;
 import Win32;
-import :Error;
-import :Layout.Common;
-import :Layout.Dimensions;
-import :Layout.GridLayout;
+import ModernWin32.Error;
+import :Common;
+import :Dimensions;
+import :Geometry;
+import :Types;
 
 export namespace MultiControlSamples
 {
@@ -325,133 +326,81 @@ export namespace MultiControlSamples
 				columnGaps.push_back(std::move(gaps));
 			}
 
-			struct PreferredSize
-			{
-				std::int64_t Width;
-				std::int64_t Height;
-			};
-			auto preferredSizes = std::vector<PreferredSize>{};
+			auto preferredSizes = std::vector<LayoutGeometry::Size>{};
+			auto rowItems = std::vector<LayoutGeometry::AxisItem>{};
 			preferredSizes.reserve(m_placements.size());
+			rowItems.reserve(m_placements.size());
 			for (const auto& placement : m_placements)
 			{
 				auto parent = Win32::GetParent(placement.Window);
 				auto current = GetBounds(placement.Window, LayoutBounds::Outer, parent);
-				preferredSizes.push_back({
+				auto preferredSize = LayoutGeometry::Size{
 					.Width = ClampSize(static_cast<std::int64_t>(current.right) - current.left),
 					.Height = ClampSize(static_cast<std::int64_t>(current.bottom) - current.top)
+				};
+				preferredSizes.push_back(preferredSize);
+				rowItems.push_back({
+					.Start = placement.Row,
+					.Span = 1,
+					.PreferredSize = preferredSize.Height
 				});
-			}
-
-			auto tracks = m_rowDefinitions;
-			if (tracks.empty())
-			{
-				auto defaultTrack =
-					m_rowSizing == GridRowSizing::Content ? GridTrack::Auto() : GridTrack::Star();
-				tracks.assign(static_cast<std::size_t>(m_rows), defaultTrack);
-			}
-
-			auto rowHeights = std::vector<std::int64_t>(static_cast<std::size_t>(m_rows));
-			for (auto row = std::int32_t{}; row < m_rows; ++row)
-				if (tracks[row].Sizing == GridTrackSizing::Dip)
-					rowHeights[row] = ClampSize(DipToPixels(tracks[row].Value, getDpi()));
-
-			for (auto placementIndex = std::size_t{}; placementIndex < m_placements.size(); ++placementIndex)
-			{
-				const auto& placement = m_placements[placementIndex];
-				if (tracks[placement.Row].Sizing == GridTrackSizing::Auto)
-					rowHeights[placement.Row] =
-						std::max(rowHeights[placement.Row], preferredSizes[placementIndex].Height);
 			}
 
 			auto availableHeight = std::max<std::int64_t>(0,
 				static_cast<std::int64_t>(referenceRect.bottom) - referenceRect.top - padding.Top - padding.Bottom
 				- std::accumulate(rowGaps.begin(), rowGaps.end(), std::int64_t{}));
-			auto usedHeight = std::int64_t{};
-			auto totalWeight = std::int64_t{};
-			for (auto row = std::int32_t{}; row < m_rows; ++row)
-			{
-				if (tracks[row].Sizing == GridTrackSizing::Star)
-					totalWeight += tracks[row].Value;
-				else
-					usedHeight += rowHeights[row];
-			}
-
-			auto remainingHeight = std::max<std::int64_t>(0, availableHeight - usedHeight);
-			auto remainingWeight = totalWeight;
-			for (auto row = std::int32_t{}; row < m_rows; ++row)
-			{
-				if (tracks[row].Sizing != GridTrackSizing::Star)
-					continue;
-				auto height = remainingWeight == tracks[row].Value
-					? remainingHeight
-					: remainingHeight * tracks[row].Value / remainingWeight;
-				rowHeights[row] = height;
-				remainingHeight -= height;
-				remainingWeight -= tracks[row].Value;
-			}
-
-			auto rowTops = std::vector<std::int64_t>(rowHeights.size());
-			for (auto row = std::size_t{ 1 }; row < rowHeights.size(); ++row)
-				rowTops[row] = rowTops[row - 1] + rowHeights[row - 1] + rowGaps[row - 1];
+			auto geometryDpi = 96u;
+			if (std::ranges::any_of(m_rowDefinitions,
+					[](GridTrack track) { return track.Sizing == GridTrackSizing::Dip; }))
+				geometryDpi = getDpi();
+			auto rowHeights = LayoutGeometry::CalculateTracks(
+				m_rowDefinitions,
+				m_rows,
+				m_rowSizing == GridRowSizing::Content,
+				availableHeight,
+				rowGaps,
+				rowItems,
+				geometryDpi);
+			auto rowTops = LayoutGeometry::CalculateOffsets(rowHeights, rowGaps);
 
 			auto innerWidth = ClampSize(
 				static_cast<std::int64_t>(referenceRect.right) - referenceRect.left - padding.Left - padding.Right);
-			auto columnGapOffsets = std::vector<std::vector<std::int64_t>>(
+			auto columnWidths = std::vector<std::vector<std::int64_t>>(
+				static_cast<std::size_t>(m_rows));
+			auto columnLefts = std::vector<std::vector<std::int64_t>>(
 				static_cast<std::size_t>(m_rows));
 			for (auto row = std::int32_t{}; row < m_rows; ++row)
 			{
-				auto& offsets = columnGapOffsets[row];
-				offsets.resize(static_cast<std::size_t>(m_columnsPerRow[row]));
-				for (auto column = std::size_t{ 1 }; column < offsets.size(); ++column)
-					offsets[column] = offsets[column - 1] + columnGaps[row][column - 1];
+				columnWidths[row] =
+					LayoutGeometry::CalculateUniformTracks(m_columnsPerRow[row], innerWidth, columnGaps[row]);
+				columnLefts[row] = LayoutGeometry::CalculateOffsets(columnWidths[row], columnGaps[row]);
 			}
 			for (auto placementIndex = std::size_t{}; placementIndex < m_placements.size(); ++placementIndex)
 			{
 				const auto& placement = m_placements[placementIndex];
-				auto columns = m_columnsPerRow[placement.Row];
-				const auto& gapOffsets = columnGapOffsets[placement.Row];
-				auto trackWidth = std::max<std::int64_t>(
-					0, innerWidth - gapOffsets.back());
-				auto columnStart =
-					trackWidth * placement.Column / columns
-					+ gapOffsets[placement.Column];
-				auto columnEnd =
-					trackWidth * (placement.Column + placement.ColumnSpan) / columns
-					+ gapOffsets[placement.Column + placement.ColumnSpan - 1];
-
 				auto parent = Win32::GetParent(placement.Window);
 				auto rect = MapBounds(referenceRect, nullptr, parent);
-				auto x = static_cast<std::int64_t>(rect.left) + padding.Left + columnStart;
-				auto y = static_cast<std::int64_t>(rect.top) + padding.Top + rowTops[placement.Row];
-				auto cellWidth = ClampSize(columnEnd - columnStart);
-				auto cellHeight = ClampSize(rowHeights[placement.Row]);
-				auto controlWidth = cellWidth;
-				auto controlHeight = cellHeight;
-				if (placement.Options.Horizontal != HorizontalAlignment::Stretch
-					or placement.Options.Vertical != VerticalAlignment::Stretch)
-				{
-					auto preferredSize = preferredSizes[placementIndex];
-					if (placement.Options.Horizontal != HorizontalAlignment::Stretch)
-						controlWidth = preferredSize.Width;
-					if (placement.Options.Vertical != VerticalAlignment::Stretch)
-						controlHeight = preferredSize.Height;
-				}
-				if (placement.Options.Horizontal == HorizontalAlignment::Center)
-					x += (cellWidth - controlWidth) / 2;
-				else if (placement.Options.Horizontal == HorizontalAlignment::Right)
-					x += cellWidth - controlWidth;
-				if (placement.Options.Vertical == VerticalAlignment::Center)
-					y += (cellHeight - controlHeight) / 2;
-				else if (placement.Options.Vertical == VerticalAlignment::Bottom)
-					y += cellHeight - controlHeight;
-
+				auto control = LayoutGeometry::Align(
+					{
+						.X = static_cast<std::int64_t>(padding.Left)
+							+ columnLefts[placement.Row][placement.Column],
+						.Y = static_cast<std::int64_t>(padding.Top) + rowTops[placement.Row],
+						.Width = LayoutGeometry::CalculateSpanSize(
+							columnWidths[placement.Row],
+							columnGaps[placement.Row],
+							placement.Column,
+							placement.ColumnSpan),
+						.Height = rowHeights[placement.Row]
+					},
+					preferredSizes[placementIndex],
+					placement.Options);
 				auto success = Win32::SetWindowPos(
 					placement.Window,
 					nullptr,
-					ClampPosition(x),
-					ClampPosition(y),
-					static_cast<int>(controlWidth),
-					static_cast<int>(controlHeight),
+					ClampPosition(static_cast<std::int64_t>(rect.left) + control.X),
+					ClampPosition(static_cast<std::int64_t>(rect.top) + control.Y),
+					static_cast<int>(control.Width),
+					static_cast<int>(control.Height),
 					Win32::SetWindowPosFlags::NoZOrder | Win32::SetWindowPosFlags::NoActivate);
 				if (not success)
 					throw Error::Win32Error{ Win32::GetLastError(), "Failed to apply uniform row layout" };

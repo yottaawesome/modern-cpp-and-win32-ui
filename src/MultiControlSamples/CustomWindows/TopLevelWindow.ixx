@@ -1,7 +1,7 @@
 export module MultiControlSamples:TopLevelWindow;
 import std;
 import Win32;
-import :Error;
+import ModernWin32.Error;
 import :CustomWindow;
 import :Font;
 import :Raii;

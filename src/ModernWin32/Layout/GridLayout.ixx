@@ -1,66 +1,14 @@
-export module MultiControlSamples:Layout.GridLayout;
+export module ModernWin32.Layout:GridLayout;
 import std;
 import Win32;
-import :Error;
-import :Layout.Common;
-import :Layout.Dimensions;
+import ModernWin32.Error;
+import :Common;
+import :Dimensions;
+import :Geometry;
+import :Types;
 
 export namespace MultiControlSamples
 {
-	enum class GridTrackSizing
-	{
-		Auto,
-		Dip,
-		Star
-	};
-
-	struct GridTrack
-	{
-		[[nodiscard]]
-		static constexpr auto Auto() noexcept -> GridTrack
-		{
-			return { .Sizing = GridTrackSizing::Auto, .Value = 0 };
-		}
-
-		[[nodiscard]]
-		static constexpr auto Dip(std::int32_t size) noexcept -> GridTrack
-		{
-			return { .Sizing = GridTrackSizing::Dip, .Value = size };
-		}
-
-		[[nodiscard]]
-		static constexpr auto Star(std::int32_t weight = 1) noexcept -> GridTrack
-		{
-			return { .Sizing = GridTrackSizing::Star, .Value = weight };
-		}
-
-		GridTrackSizing Sizing = GridTrackSizing::Star;
-		std::int32_t Value = 1;
-	};
-
-	using GridRow = GridTrack;
-
-	enum class VerticalAlignment
-	{
-		Stretch,
-		Top,
-		Center,
-		Bottom
-	};
-
-	enum class GridRowSizing
-	{
-		Equal,
-		Content
-	};
-
-	struct GridItemOptions
-	{
-		// Non-stretched axes keep the current outer size, even if it exceeds the cell.
-		HorizontalAlignment Horizontal = HorizontalAlignment::Stretch;
-		VerticalAlignment Vertical = VerticalAlignment::Stretch;
-	};
-
 	// Equal-sized cells by default; added controls stretch to fill their cells.
 	// GridLayout{ referenceHwnd, LayoutBounds::Client }
 	//     .Rows({ GridTrack::Auto(), GridTrack::Dip(32), GridTrack::Star() })
@@ -352,119 +300,32 @@ export namespace MultiControlSamples
 				m_columnGapIsDip,
 				"Grid column gaps no longer match the configured column boundaries");
 
-			struct PreferredSize
-			{
-				std::int64_t Width;
-				std::int64_t Height;
-			};
-			auto preferredSizes = std::vector<PreferredSize>{};
+			auto preferredSizes = std::vector<LayoutGeometry::Size>{};
+			auto columnItems = std::vector<LayoutGeometry::AxisItem>{};
+			auto rowItems = std::vector<LayoutGeometry::AxisItem>{};
 			preferredSizes.reserve(m_placements.size());
+			columnItems.reserve(m_placements.size());
+			rowItems.reserve(m_placements.size());
 			for (const auto& placement : m_placements)
 			{
 				auto parent = Win32::GetParent(placement.Window);
 				auto current = GetBounds(placement.Window, LayoutBounds::Outer, parent);
-				preferredSizes.push_back({
+				auto preferredSize = LayoutGeometry::Size{
 					.Width = ClampSize(static_cast<std::int64_t>(current.right) - current.left),
 					.Height = ClampSize(static_cast<std::int64_t>(current.bottom) - current.top)
+				};
+				preferredSizes.push_back(preferredSize);
+				columnItems.push_back({
+					.Start = placement.Column,
+					.Span = placement.ColumnSpan,
+					.PreferredSize = preferredSize.Width
+				});
+				rowItems.push_back({
+					.Start = placement.Row,
+					.Span = placement.RowSpan,
+					.PreferredSize = preferredSize.Height
 				});
 			}
-
-			auto calculateTracks =
-				[&](
-					const std::vector<GridTrack>& configuredTracks,
-					std::int32_t trackCount,
-					bool autoSizeByDefault,
-					std::int64_t availableSize,
-					const std::vector<std::int32_t>& gaps,
-					auto getStart,
-					auto getSpan,
-					auto getPreferredSize
-				)
-				{
-					auto tracks = configuredTracks;
-					if (tracks.empty())
-					{
-						auto defaultTrack = autoSizeByDefault ? GridTrack::Auto() : GridTrack::Star();
-						tracks.assign(static_cast<std::size_t>(trackCount), defaultTrack);
-					}
-
-					auto sizes = std::vector<std::int64_t>(static_cast<std::size_t>(trackCount));
-					for (auto track = std::int32_t{}; track < trackCount; ++track)
-						if (tracks[track].Sizing == GridTrackSizing::Dip)
-							sizes[track] = ClampSize(DipToPixels(tracks[track].Value, getDpi()));
-
-					for (auto placementIndex = std::size_t{}; placementIndex < m_placements.size(); ++placementIndex)
-					{
-						const auto& placement = m_placements[placementIndex];
-						auto start = getStart(placement);
-						if (getSpan(placement) == 1 and tracks[start].Sizing == GridTrackSizing::Auto)
-							sizes[start] = std::max(sizes[start], getPreferredSize(preferredSizes[placementIndex]));
-					}
-
-					auto allocateStarTracks = [&]
-						{
-							auto usedSize = std::int64_t{};
-							auto totalWeight = std::int64_t{};
-							for (auto track = std::int32_t{}; track < trackCount; ++track)
-							{
-								if (tracks[track].Sizing == GridTrackSizing::Star)
-									totalWeight += tracks[track].Value;
-								else
-									usedSize += sizes[track];
-							}
-
-							auto remainingSize = std::max<std::int64_t>(0, availableSize - usedSize);
-							auto remainingWeight = totalWeight;
-							for (auto track = std::int32_t{}; track < trackCount; ++track)
-							{
-								if (tracks[track].Sizing != GridTrackSizing::Star)
-									continue;
-								auto size = remainingWeight == tracks[track].Value
-									? remainingSize
-									: remainingSize * tracks[track].Value / remainingWeight;
-								sizes[track] = size;
-								remainingSize -= size;
-								remainingWeight -= tracks[track].Value;
-							}
-						};
-					allocateStarTracks();
-
-					// Spanning content may enlarge auto tracks, but never fixed or star tracks.
-					for (auto placementIndex = std::size_t{}; placementIndex < m_placements.size(); ++placementIndex)
-					{
-						const auto& placement = m_placements[placementIndex];
-						auto start = getStart(placement);
-						auto span = getSpan(placement);
-						if (span == 1)
-							continue;
-
-						auto spanSize = std::int64_t{};
-						for (auto gap = start; gap < start + span - 1; ++gap)
-							spanSize += gaps[gap];
-						auto autoTrackCount = std::int32_t{};
-						for (auto track = start; track < start + span; ++track)
-						{
-							spanSize += sizes[track];
-							if (tracks[track].Sizing == GridTrackSizing::Auto)
-								++autoTrackCount;
-						}
-						auto deficit = getPreferredSize(preferredSizes[placementIndex]) - spanSize;
-						if (deficit <= 0 or autoTrackCount == 0)
-							continue;
-
-						auto autoTrackIndex = std::int32_t{};
-						for (auto track = start; track < start + span; ++track)
-						{
-							if (tracks[track].Sizing != GridTrackSizing::Auto)
-								continue;
-							auto previous = deficit * autoTrackIndex / autoTrackCount;
-							auto next = deficit * (autoTrackIndex + 1) / autoTrackCount;
-							sizes[track] += next - previous;
-							++autoTrackIndex;
-						}
-					}
-					return sizes;
-				};
 
 			auto sumGaps = [](const std::vector<std::int32_t>& gaps)
 				{
@@ -476,80 +337,55 @@ export namespace MultiControlSamples
 			auto availableHeight = std::max<std::int64_t>(0,
 				static_cast<std::int64_t>(referenceRect.bottom) - referenceRect.top - padding.Top - padding.Bottom
 				- sumGaps(rowGaps));
-			auto columnWidths = calculateTracks(
+			auto geometryDpi = 96u;
+			if (std::ranges::any_of(m_columnDefinitions,
+					[](GridTrack track) { return track.Sizing == GridTrackSizing::Dip; })
+				or std::ranges::any_of(m_rowDefinitions,
+					[](GridTrack track) { return track.Sizing == GridTrackSizing::Dip; }))
+				geometryDpi = getDpi();
+			auto columnWidths = LayoutGeometry::CalculateTracks(
 				m_columnDefinitions,
 				m_columns,
 				false,
 				availableWidth,
 				columnGaps,
-				[](const Placement& placement) { return placement.Column; },
-				[](const Placement& placement) { return placement.ColumnSpan; },
-				[](PreferredSize size) { return size.Width; });
-			auto rowHeights = calculateTracks(
+				columnItems,
+				geometryDpi);
+			auto rowHeights = LayoutGeometry::CalculateTracks(
 				m_rowDefinitions,
 				m_rows,
 				m_rowSizing == GridRowSizing::Content,
 				availableHeight,
 				rowGaps,
-				[](const Placement& placement) { return placement.Row; },
-				[](const Placement& placement) { return placement.RowSpan; },
-				[](PreferredSize size) { return size.Height; });
+				rowItems,
+				geometryDpi);
 
-			auto calculateOffsets =
-				[](const std::vector<std::int64_t>& sizes, const std::vector<std::int32_t>& gaps)
-				{
-					auto offsets = std::vector<std::int64_t>(sizes.size());
-					for (auto index = std::size_t{ 1 }; index < sizes.size(); ++index)
-						offsets[index] = offsets[index - 1] + sizes[index - 1] + gaps[index - 1];
-					return offsets;
-				};
-			auto columnLefts = calculateOffsets(columnWidths, columnGaps);
-			auto rowTops = calculateOffsets(rowHeights, rowGaps);
+			auto columnLefts = LayoutGeometry::CalculateOffsets(columnWidths, columnGaps);
+			auto rowTops = LayoutGeometry::CalculateOffsets(rowHeights, rowGaps);
 
-			for (const auto& placement : m_placements)
+			for (auto placementIndex = std::size_t{}; placementIndex < m_placements.size(); ++placementIndex)
 			{
+				const auto& placement = m_placements[placementIndex];
 				auto parent = Win32::GetParent(placement.Window);
 				auto rect = MapBounds(referenceRect, nullptr, parent);
-				auto x = static_cast<std::int64_t>(rect.left) + padding.Left + columnLefts[placement.Column];
-				auto y = static_cast<std::int64_t>(rect.top) + padding.Top + rowTops[placement.Row];
-				auto cellWidth = std::int64_t{};
-				for (auto column = placement.Column; column < placement.Column + placement.ColumnSpan; ++column)
-					cellWidth += columnWidths[column];
-				for (auto gap = placement.Column; gap < placement.Column + placement.ColumnSpan - 1; ++gap)
-					cellWidth += columnGaps[gap];
-				cellWidth = ClampSize(cellWidth);
-				auto cellHeight = std::int64_t{};
-				for (auto row = placement.Row; row < placement.Row + placement.RowSpan; ++row)
-					cellHeight += rowHeights[row];
-				for (auto gap = placement.Row; gap < placement.Row + placement.RowSpan - 1; ++gap)
-					cellHeight += rowGaps[gap];
-				cellHeight = ClampSize(cellHeight);
-				auto controlWidth = cellWidth;
-				auto controlHeight = cellHeight;
-				if (placement.Options.Horizontal != HorizontalAlignment::Stretch
-					or placement.Options.Vertical != VerticalAlignment::Stretch)
-				{
-					auto current = GetBounds(placement.Window, LayoutBounds::Outer, parent);
-					if (placement.Options.Horizontal != HorizontalAlignment::Stretch)
-						controlWidth = ClampSize(static_cast<std::int64_t>(current.right) - current.left);
-					if (placement.Options.Vertical != VerticalAlignment::Stretch)
-						controlHeight = ClampSize(static_cast<std::int64_t>(current.bottom) - current.top);
-				}
-				if (placement.Options.Horizontal == HorizontalAlignment::Center)
-					x += (cellWidth - controlWidth) / 2;
-				else if (placement.Options.Horizontal == HorizontalAlignment::Right)
-					x += cellWidth - controlWidth;
-				if (placement.Options.Vertical == VerticalAlignment::Center)
-					y += (cellHeight - controlHeight) / 2;
-				else if (placement.Options.Vertical == VerticalAlignment::Bottom)
-					y += cellHeight - controlHeight;
+				auto control = LayoutGeometry::Align(
+					{
+						.X = static_cast<std::int64_t>(padding.Left) + columnLefts[placement.Column],
+						.Y = static_cast<std::int64_t>(padding.Top) + rowTops[placement.Row],
+						.Width = LayoutGeometry::CalculateSpanSize(
+							columnWidths, columnGaps, placement.Column, placement.ColumnSpan),
+						.Height = LayoutGeometry::CalculateSpanSize(
+							rowHeights, rowGaps, placement.Row, placement.RowSpan)
+					},
+					preferredSizes[placementIndex],
+					placement.Options);
 				auto success = Win32::SetWindowPos(
 					placement.Window,
 					nullptr,
-					ClampPosition(x),
-					ClampPosition(y),
-					static_cast<int>(controlWidth),
-					static_cast<int>(controlHeight),
+					ClampPosition(static_cast<std::int64_t>(rect.left) + control.X),
+					ClampPosition(static_cast<std::int64_t>(rect.top) + control.Y),
+					static_cast<int>(control.Width),
+					static_cast<int>(control.Height),
 					Win32::SetWindowPosFlags::NoZOrder | Win32::SetWindowPosFlags::NoActivate);
 				if (not success)
 					throw Error::Win32Error{ Win32::GetLastError(), "Failed to apply grid layout" };

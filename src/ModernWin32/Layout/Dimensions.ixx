@@ -1,4 +1,4 @@
-export module MultiControlSamples:Layout.Dimensions;
+export module ModernWin32.Layout:Dimensions;
 import std;
 import Win32;
 

@@ -7,7 +7,7 @@ import :CustomWindow;
 import :TopLevelWindow;
 import :Controls;
 import :Panel;
-import :Error;
+import ModernWin32.Error;
 import :Font;
 import :Util;
 

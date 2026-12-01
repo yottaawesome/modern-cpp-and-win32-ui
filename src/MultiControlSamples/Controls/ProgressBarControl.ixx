@@ -1,7 +1,7 @@
 export module MultiControlSamples:Controls.ProgressBarControl;
 import std;
 import Win32;
-import :Error;
+import ModernWin32.Error;
 import :Controls.ControlWindow;
 
 export namespace MultiControlSamples

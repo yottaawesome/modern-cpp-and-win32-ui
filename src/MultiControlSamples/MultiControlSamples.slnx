@@ -2,5 +2,7 @@
   <Configurations>
     <Platform Name="x64" />
   </Configurations>
+  <Project Path="..\ModernWin32\ModernWin32.vcxproj" Id="08fe240e-91cb-452f-835f-c18dc6aed3cd" />
+  <Project Path="..\ModernWin32.Layout.Tests\ModernWin32.Layout.Tests.vcxproj" Id="3494755e-ade2-4559-9ded-56286a7ac860" />
   <Project Path="MultiControlSamples.vcxproj" Id="c92065a1-1222-4f78-995d-95eb793e5e2c" />
 </Solution>

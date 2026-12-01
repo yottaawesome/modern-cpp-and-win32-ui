@@ -1,8 +1,8 @@
-export module MultiControlSamples:Layout.StackLayout;
+export module ModernWin32.Layout:StackLayout;
 import std;
 import Win32;
-import :Error;
-import :Layout.Common;
+import ModernWin32.Error;
+import :Common;
 
 export namespace MultiControlSamples
 {
