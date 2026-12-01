@@ -22,4 +22,4 @@ Visual Studio 2026 with the `Desktop development with C++` workload is required.
 
 ## AI usage statement
 
-The code in this repo has been developed through tedious manual iteration and experimentation with pushing new C++ features beyond their limits. Where I have used AI, it's been for code review and research.
+The code in this repo has largely been developed through tedious manual iteration and experimentation with pushing new C++ features beyond their limits. AI was used for developing the layout components (`BasicLayout`, `GridLayout`, etc), because I really couldn't be arsed with manually developing a layout engine that was responsive to resizing, maximisation, etc, as that was tangential to what I wanted to work on in this repo. Beyond that, AI has also been used for code review and research.
