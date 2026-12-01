@@ -41,7 +41,7 @@ export namespace MultiControlSamples
 		using MainWindow = CustomWindow<TopLevelWindow>;
 		MainWindow m_mainWindow =
 			MainWindow::CreateArgs{
-				.Title = L"Progress Bar Samples",
+				.Title = L"Modern C++ and Win32 Controls",
 				.X = Win32::CreateWindowConstants::UseDefault,
 				.Y = Win32::CreateWindowConstants::UseDefault,
 				.Width = 800,

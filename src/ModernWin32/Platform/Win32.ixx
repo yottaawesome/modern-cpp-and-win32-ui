@@ -2,6 +2,7 @@ module;
 
 #include <windows.h>
 #include <commctrl.h>
+#include <uxtheme.h>
 
 export module Win32;
 import std;
@@ -73,6 +74,8 @@ export namespace Win32
 		::CREATESTRUCT,
 		::NONCLIENTMETRICSW,
 		::POINT,
+		::DrawThemeParentBackground,
+		::InvalidateRect,
 		::SetWindowTextW,
 		::GetStockObject,
 		::GetWindowRect,
@@ -118,6 +121,17 @@ export namespace Win32
 		::DispatchMessageW
 		;
 	
+	[[nodiscard]]
+	constexpr auto Succeeded(HRESULT result) noexcept -> bool
+	{
+		return SUCCEEDED(result);
+	}
+	[[nodiscard]]
+	constexpr auto Failed(HRESULT result) noexcept -> bool
+	{
+		return FAILED(result);
+	}
+
 	enum class WindowSizeType
 	{
 		Restored = SIZE_RESTORED,
@@ -262,6 +276,7 @@ export namespace Win32
 		{
 			DefPushButton = BS_DEFPUSHBUTTON,
 			PushButton = BS_PUSHBUTTON,
+			GroupBox = BS_GROUPBOX,
 		};
 	}
 
@@ -330,6 +345,7 @@ export namespace Win32
 			DpiChanged = WM_DPICHANGED,
 			DpiChangedBeforeParent = WM_DPICHANGED_BEFOREPARENT,
 			DpiChangedAfterParent = WM_DPICHANGED_AFTERPARENT,
+			EraseBackground = WM_ERASEBKGND,
 
 			UnhandledException = WM_APP + 1,
 			ReflectedCommand,

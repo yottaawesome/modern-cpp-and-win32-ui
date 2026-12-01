@@ -26,11 +26,12 @@ export namespace MultiControlSamples
 					WindowLayout::GridTrack::Dip(15),
 					WindowLayout::GridTrack::Dip(30),
 					WindowLayout::GridTrack::Dip(50),
-					WindowLayout::GridTrack::Dip(50)
+					WindowLayout::GridTrack::Dip(50),
+					WindowLayout::GridTrack::Star()
 				})
-				.Columns({ 1, 1, 3, 3 })
+				.Columns({ 1, 1, 3, 3, 1 })
 				.PaddingDip({ .Left = 10, .Top = 10, .Right = 10, .Bottom = 10 })
-				.RowGapsDip({ 3, 3, 3 })
+				.RowGapsDip({ 3, 3, 3, 3 })
 				.ColumnGapsDip(2, { 3, 3 })
 				.ColumnGapDip(3, 3)
 				.Add(self.m_titleLabel.GetHwnd(),			0, 0)
@@ -45,6 +46,18 @@ export namespace MultiControlSamples
 				.Add(self.m_setPausedButton.GetHwnd(),		3, 1)
 				.Add(self.m_setNormalButton.GetHwnd(),		3, 2)
 
+				.Add(self.m_groupBox.GetHwnd(), 4, 0)
+
+				.Apply();
+
+			WindowLayout::GridLayout{ self.m_groupBox.GetHwnd(), WindowLayout::Bounds::Client }
+				.PaddingDip({
+					.Left = 8,
+					.Top = 20,    // Caption height plus spacing.
+					.Right = 8,
+					.Bottom = 8 
+				})
+				.Add(self.m_descriptionLabel.GetHwnd(), 0, 0)
 				.Apply();
 
 			return self;
@@ -137,7 +150,7 @@ export namespace MultiControlSamples
 					{ 
 						auto isMarqueeEnabled = m_progressBar.IsMarqueeEnabled();
 						m_progressBar.SetMarquee(not isMarqueeEnabled, 30); 
-						m_marqueeModeButton.SetText(isMarqueeEnabled ? L"Set Marquee Mode" : L"Disable Marquee Mode");
+						m_marqueeModeButton.SetText(isMarqueeEnabled ? L"Set Marquee" : L"Disable Marquee");
 					}
 			};
 
@@ -184,6 +197,25 @@ export namespace MultiControlSamples
 					{
 						m_progressBar.SetNormalState();
 					}
+		};
+
+		GroupBoxControl m_groupBox =
+			GroupBoxControl::CreateArgs{
+				.TitleOrText = L"About progress bars",
+				.X = Dpi::ToPixels(10, m_panel.GetDpi()),
+				.Y = Dpi::ToPixels(10, m_panel.GetDpi()),
+				.Width = static_cast<unsigned>(Dpi::ToPixels(300, m_panel.GetDpi())),
+				.Height = static_cast<unsigned>(Dpi::ToPixels(100, m_panel.GetDpi())),
+				.Parent = m_panel.GetHwnd()
+		};
+		StaticLabelControl m_descriptionLabel =
+			StaticLabelControl::CreateArgs{
+				.TitleOrText = L"This is a test",
+				.X = 25,
+				.Y = 25,
+				.Width = 300,
+				.Height = 25,
+				.Parent = m_panel.GetHwnd()
 		};
 	};
 }

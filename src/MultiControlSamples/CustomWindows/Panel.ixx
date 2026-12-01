@@ -114,6 +114,14 @@ export namespace MultiControlSamples
 			return self;
 		}
 
+		auto Invalidate(this auto&& self) -> decltype(self)
+		{
+			if (not self.GetHwnd())
+				return self;
+			Win32::InvalidateRect(self.GetHwnd(), nullptr, true);
+			return self;
+		}
+
 	protected:
 		auto HandleMessage(
 			this auto&& self,

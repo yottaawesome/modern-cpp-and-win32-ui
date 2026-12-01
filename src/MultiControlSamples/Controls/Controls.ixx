@@ -1,6 +1,7 @@
 export module MultiControlSamples:Controls;
 export import :Controls.ButtonControl;
 export import :Controls.ControlWindow;
+export import :Controls.GroupBoxControl;
 export import :Controls.ListViewControl;
 export import :Controls.ProgressBarControl;
 export import :Controls.RichEditControl;
