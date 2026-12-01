@@ -35,7 +35,7 @@ export namespace MultiControlSamples
 		Win32::HWND Parent = nullptr;
 	};
 
-	template<typename TWindow> // GetWindowClassName() must be defined in TWindow
+	template<typename TWindow>
 	class CustomWindow : public TWindow
 	{
 	public:
