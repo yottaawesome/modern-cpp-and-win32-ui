@@ -172,6 +172,7 @@
     <ClCompile Include="Layout\GridLayout.ixx" />
     <ClCompile Include="Layout\Layout.ixx" />
     <ClCompile Include="Layout\StackLayout.ixx" />
+    <ClCompile Include="Layout\UniformRowLayout.ixx" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="CustomWindows\Panel.ixx" />
     <ClCompile Include="Raii\Raii.ixx" />
