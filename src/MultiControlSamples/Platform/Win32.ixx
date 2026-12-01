@@ -118,6 +118,13 @@ export namespace Win32
 		::DispatchMessageW
 		;
 	
+	enum class WindowSizeType
+	{
+		Restored = SIZE_RESTORED,
+		Minimized = SIZE_MINIMIZED,
+		Maximized = SIZE_MAXIMIZED
+	};
+
 	[[nodiscard]]
 	constexpr auto HiWord(auto value) noexcept -> unsigned
 	{

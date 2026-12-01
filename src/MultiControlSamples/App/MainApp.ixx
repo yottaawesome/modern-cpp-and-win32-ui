@@ -47,7 +47,12 @@ export namespace MultiControlSamples
 				.Width = 800,
 				.Height = 600,
 				.Callbacks{
-					.OnResized =
+					.OnMaximized =
+						[this](unsigned width, unsigned height)
+						{
+							m_allPanels.OnResized(width, height);
+						},
+					.OnRestoreOrResizing =
 						[this](unsigned width, unsigned height)
 						{
 							m_allPanels.OnResized(width, height);

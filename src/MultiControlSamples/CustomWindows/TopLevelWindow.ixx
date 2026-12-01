@@ -13,7 +13,10 @@ export namespace MultiControlSamples
 
 	struct TopLevelWindowCallbacks
 	{
-		CallbackFn<unsigned, unsigned> OnResized;
+		CallbackFn<unsigned, unsigned> OnResizeFinished;
+		CallbackFn<unsigned, unsigned> OnMaximized;
+		CallbackFn<> OnMinimized;
+		CallbackFn<unsigned, unsigned> OnRestoreOrResizing;
 		CallbackFn<Win32::RECT, unsigned> OnDpiChanged;
 	};
 
@@ -149,13 +152,41 @@ export namespace MultiControlSamples
 					return 0;
 				}
 
+				case Win32::WindowMessages::Size:
+				{
+					auto newWidth = Win32::LoWord(lParam);
+					auto newHeight = Win32::HiWord(lParam);
+
+					switch (static_cast<Win32::WindowSizeType>(wParam))
+					{
+						case Win32::WindowSizeType::Restored:
+						{
+							self.m_callbacks.OnRestoreOrResizing ? self.m_callbacks.OnRestoreOrResizing(newWidth, newHeight) : void();
+							break;
+						}
+
+						case Win32::WindowSizeType::Minimized:
+						{
+							self.m_callbacks.OnMinimized ? self.m_callbacks.OnMinimized() : void();
+							break;
+						}
+
+						case Win32::WindowSizeType::Maximized:
+						{
+							self.m_callbacks.OnMaximized ? self.m_callbacks.OnMaximized(newWidth, newHeight) : void();
+							break;
+						}
+					}
+					return 0;
+				}
+
 				case Win32::WindowMessages::ExitSizeMove:
 				{
-					if (self.m_callbacks.OnResized)
+					if (self.m_callbacks.OnResizeFinished)
 					{
 						auto rect = Win32::RECT{};
 						Win32::GetClientRect(hwnd, &rect);
-						self.m_callbacks.OnResized(static_cast<unsigned>(rect.right - rect.left), static_cast<unsigned>(rect.bottom - rect.top));
+						self.m_callbacks.OnResizeFinished(static_cast<unsigned>(rect.right - rect.left), static_cast<unsigned>(rect.bottom - rect.top));
 					}
 					return 0;
 				}
