@@ -74,6 +74,12 @@ export namespace Win32
 		::CREATESTRUCT,
 		::NONCLIENTMETRICSW,
 		::POINT,
+		::DestroyMenu,
+		::CreateMenu,
+		::CreatePopupMenu,
+		::AppendMenuW,
+		::SetMenu,
+		::GetMenu,
 		::DrawThemeParentBackground,
 		::InvalidateRect,
 		::SetWindowTextW,
@@ -121,6 +127,18 @@ export namespace Win32
 		::DispatchMessageW
 		;
 	
+	namespace MenuFlags
+	{
+		enum
+		{
+			ByPosition = MF_BYPOSITION,
+			ByCommand = MF_BYCOMMAND,
+			String = MF_STRING,
+			Separator = MF_SEPARATOR,
+			Popup = MF_POPUP
+		};
+	}
+
 	[[nodiscard]]
 	constexpr auto Succeeded(HRESULT result) noexcept -> bool
 	{
