@@ -20,32 +20,31 @@ export namespace MultiControlSamples
 		{
 			self.m_panel.ResizeToParent(0, 0, 0, 0);
 
-			constexpr auto Columns = 6;
+			constexpr auto Columns = 3;
 			GridLayout{ self.m_panel.GetHwnd(), LayoutBounds::Client }
 				.Rows({
 					GridTrack::Dip(15),
 					GridTrack::Dip(30),
-					GridTrack::Dip(60)
+					GridTrack::Dip(50),
+					GridTrack::Dip(50)
 				})
 				.Columns({
 					GridTrack::Star(),
 					GridTrack::Star(),
-					GridTrack::Star(),
-					GridTrack::Star(),
-					GridTrack::Star(),
-					GridTrack::Star(),
+					GridTrack::Star()
 				})
 				.PaddingDip({ .Left = 10, .Top = 10, .Right = 10, .Bottom = 10 })
-				.RowGapDip(10)
+				.RowGapDip(3)
+				.ColumnGapDip(3)
 				.Add(self.m_titleLabel.GetHwnd(),			0, 0, 1, Columns, GridItemOptions{})
 				.Add(self.m_progressBar.GetHwnd(),			1, 0, 1, Columns, GridItemOptions{})
 				.Add(self.m_incrementButton.GetHwnd(),		2, 0, 1, 1, GridItemOptions{})
 				.Add(self.m_decrementButton.GetHwnd(),		2, 1, 1, 1, GridItemOptions{})
 				.Add(self.m_marqueeModeButton.GetHwnd(),	2, 2, 1, 1, GridItemOptions{})
 
-				.Add(self.m_setErrorButton.GetHwnd(), 2, 3, 1, 1, GridItemOptions{})
-				.Add(self.m_setPausedButton.GetHwnd(), 2, 4, 1, 1, GridItemOptions{})
-				.Add(self.m_setNormalButton.GetHwnd(), 2, 5, 1, 1, GridItemOptions{})
+				.Add(self.m_setErrorButton.GetHwnd(),		3, 0, 1, 1, GridItemOptions{})
+				.Add(self.m_setPausedButton.GetHwnd(),		3, 1, 1, 1, GridItemOptions{})
+				.Add(self.m_setNormalButton.GetHwnd(),		3, 2, 1, 1, GridItemOptions{})
 
 
 				.Apply();
