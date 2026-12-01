@@ -47,6 +47,33 @@ export namespace MultiControlSamples
 				Win32::DestroyWindow(m_hwnd);
 		}
 
+		CustomWindow(CreateArgs&& args, auto&&...additionalArgs)
+			: TWindow{ std::forward<decltype(args)>(args), std::forward<decltype(additionalArgs)>(additionalArgs)... }
+		{ 
+			auto optionals =
+				[](const auto& args) -> std::tuple<std::wstring, HWND>
+				{
+					auto tuple = std::tuple<std::wstring, HWND>{};
+					if constexpr (requires { args.Title; })
+						std::get<0>(tuple) = args.Title;
+					if constexpr (requires { args.Parent; })
+						std::get<1>(tuple) = args.Parent;
+					return tuple;
+				}(args);
+
+			Initialize({
+				.ClassName = args.ClassName,
+				.Title = std::get<0>(optionals),
+				.ExtendedStyle = args.ExtendedStyle,
+				.Style = args.Style,
+				.X = args.X,
+				.Y = args.Y,
+				.Width = args.Width,
+				.Height = args.Height,
+				.Parent = std::get<1>(optionals)
+			});
+		}
+
 		CustomWindow(const CreateArgs& args, auto&&...additionalArgs)
 			: TWindow{ std::forward<decltype(additionalArgs)>(additionalArgs)... }
 		{
@@ -64,10 +91,10 @@ export namespace MultiControlSamples
 				}(args);
 
 			Initialize({
-				.ClassName = defaultArgs.ClassName,
+				.ClassName = args.ClassName,
 				.Title = std::get<0>(optionals),
-				.ExtendedStyle = defaultArgs.ExtendedStyle,
-				.Style = defaultArgs.Style,
+				.ExtendedStyle = args.ExtendedStyle,
+				.Style = args.Style,
 				.X = args.X,
 				.Y = args.Y,
 				.Width = args.Width,

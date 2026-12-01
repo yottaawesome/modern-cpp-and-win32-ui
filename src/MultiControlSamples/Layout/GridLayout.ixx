@@ -7,16 +7,38 @@ import :Layout.Dimensions;
 
 export namespace MultiControlSamples
 {
-	struct GridRow
+	enum class GridTrackSizing
+	{
+		Auto,
+		Dip,
+		Star
+	};
+
+	struct GridTrack
 	{
 		[[nodiscard]]
-		static constexpr auto Dip(std::int32_t height) noexcept -> GridRow
+		static constexpr auto Auto() noexcept -> GridTrack
 		{
-			return GridRow{ height };
+			return { .Sizing = GridTrackSizing::Auto, .Value = 0 };
 		}
 
-		std::int32_t Height = 0;
+		[[nodiscard]]
+		static constexpr auto Dip(std::int32_t size) noexcept -> GridTrack
+		{
+			return { .Sizing = GridTrackSizing::Dip, .Value = size };
+		}
+
+		[[nodiscard]]
+		static constexpr auto Star(std::int32_t weight = 1) noexcept -> GridTrack
+		{
+			return { .Sizing = GridTrackSizing::Star, .Value = weight };
+		}
+
+		GridTrackSizing Sizing = GridTrackSizing::Star;
+		std::int32_t Value = 1;
 	};
+
+	using GridRow = GridTrack;
 
 	enum class VerticalAlignment
 	{
@@ -41,7 +63,8 @@ export namespace MultiControlSamples
 
 	// Equal-sized cells by default; added controls stretch to fill their cells.
 	// GridLayout{ referenceHwnd, LayoutBounds::Client }
-	//     .Rows({ GridRow::Dip(24), GridRow::Dip(32) }).Columns(2)
+	//     .Rows({ GridTrack::Auto(), GridTrack::Dip(32), GridTrack::Star() })
+	//     .Columns({ GridTrack::Dip(120), GridTrack::Star(2), GridTrack::Star() })
 	//     .RowGapDip(8).ColumnGapDip(8)
 	//     .PaddingDip({ .Left = 12, .Top = 24, .Right = 12, .Bottom = 12 })
 	//     .Add(firstHwnd, 0, 0).Add(secondHwnd, 1, 0, 1, 2).Apply();
@@ -70,14 +93,14 @@ export namespace MultiControlSamples
 			return *this;
 		}
 
-		auto Rows(std::initializer_list<GridRow> rows) -> GridLayout&
+		auto Rows(std::initializer_list<GridTrack> rows) -> GridLayout&
 		{
 			if (rows.size() == 0)
 				throw Error::RuntimeError{ "Grid row definitions must not be empty" };
 			if (rows.size() > static_cast<std::size_t>(std::numeric_limits<std::int32_t>::max()))
 				throw Error::RuntimeError{ "Grid row count is too large" };
-			if (std::ranges::any_of(rows, [](GridRow row) { return row.Height < 0; }))
-				throw Error::RuntimeError{ "Grid DIP row heights must be non-negative" };
+			if (std::ranges::any_of(rows, [](GridTrack track) { return not IsValidTrack(track); }))
+				throw Error::RuntimeError{ "Invalid grid row definition" };
 			m_rows = static_cast<std::int32_t>(rows.size());
 			m_rowDefinitions.assign(rows);
 			return *this;
@@ -88,6 +111,20 @@ export namespace MultiControlSamples
 			if (count <= 0)
 				throw Error::RuntimeError{ "Grid column count must be positive" };
 			m_columns = count;
+			m_columnDefinitions.clear();
+			return *this;
+		}
+
+		auto Columns(std::initializer_list<GridTrack> columns) -> GridLayout&
+		{
+			if (columns.size() == 0)
+				throw Error::RuntimeError{ "Grid column definitions must not be empty" };
+			if (columns.size() > static_cast<std::size_t>(std::numeric_limits<std::int32_t>::max()))
+				throw Error::RuntimeError{ "Grid column count is too large" };
+			if (std::ranges::any_of(columns, [](GridTrack track) { return not IsValidTrack(track); }))
+				throw Error::RuntimeError{ "Invalid grid column definition" };
+			m_columns = static_cast<std::int32_t>(columns.size());
+			m_columnDefinitions.assign(columns);
 			return *this;
 		}
 
@@ -199,9 +236,9 @@ export namespace MultiControlSamples
 			return Add(window, row, column, 1, 1, options);
 		}
 
-		// Re-reads window bounds; explicit rectangles retain their supplied coordinates.
+		// Auto tracks use the maximum current outer size of their controls.
+		// DIP and auto tracks do not shrink; star tracks share the remaining space.
 		// Reuse from OnResize after all windows exist.
-		// Equal-sized cells collapse when space runs out; padding and gaps stay fixed.
 		void Apply() const
 		{
 			// Counts can change after Add(); validate every cell before moving any control.
@@ -238,99 +275,167 @@ export namespace MultiControlSamples
 			auto rowGap = m_rowGapIsDip ? DipToPixels(m_rowGap, getDpi()) : m_rowGap;
 			auto columnGap = m_columnGapIsDip ? DipToPixels(m_columnGap, getDpi()) : m_columnGap;
 
-			auto rowHeights = std::vector<std::int64_t>{};
-			auto rowTops = std::vector<std::int64_t>{};
-			if (not m_rowDefinitions.empty())
+			struct PreferredSize
 			{
-				auto currentDpi = getDpi();
-				rowHeights.reserve(m_rowDefinitions.size());
-				for (auto row : m_rowDefinitions)
-					rowHeights.push_back(ClampSize(DipToPixels(row.Height, currentDpi)));
+				std::int64_t Width;
+				std::int64_t Height;
+			};
+			auto preferredSizes = std::vector<PreferredSize>{};
+			preferredSizes.reserve(m_placements.size());
+			for (const auto& placement : m_placements)
+			{
+				auto parent = Win32::GetParent(placement.Window);
+				auto current = GetBounds(placement.Window, LayoutBounds::Outer, parent);
+				preferredSizes.push_back({
+					.Width = ClampSize(static_cast<std::int64_t>(current.right) - current.left),
+					.Height = ClampSize(static_cast<std::int64_t>(current.bottom) - current.top)
+				});
 			}
-			else if (m_rowSizing == GridRowSizing::Content)
-			{
-				rowHeights.resize(m_rows);
-				auto preferredHeights = std::vector<std::int64_t>{};
-				preferredHeights.reserve(m_placements.size());
-				for (const auto& placement : m_placements)
+
+			auto calculateTracks =
+				[&](
+					const std::vector<GridTrack>& configuredTracks,
+					std::int32_t trackCount,
+					bool autoSizeByDefault,
+					std::int64_t availableSize,
+					std::int32_t gap,
+					auto getStart,
+					auto getSpan,
+					auto getPreferredSize
+				)
 				{
-					auto parent = Win32::GetParent(placement.Window);
-					auto current = GetBounds(placement.Window, LayoutBounds::Outer, parent);
-					auto preferredHeight = ClampSize(
-						static_cast<std::int64_t>(current.bottom) - current.top);
-					preferredHeights.push_back(preferredHeight);
-					if (placement.RowSpan == 1)
-						rowHeights[placement.Row] = std::max(rowHeights[placement.Row], preferredHeight);
-				}
-
-				// Ensure spanning controls fit after single-row controls establish the base heights.
-				for (auto placementIndex = std::size_t{}; placementIndex < m_placements.size(); ++placementIndex)
-				{
-					const auto& placement = m_placements[placementIndex];
-					if (placement.RowSpan == 1)
-						continue;
-
-					auto spanHeight = static_cast<std::int64_t>(rowGap) * (placement.RowSpan - 1);
-					for (auto row = placement.Row; row < placement.Row + placement.RowSpan; ++row)
-						spanHeight += rowHeights[row];
-					auto deficit = preferredHeights[placementIndex] - spanHeight;
-					if (deficit <= 0)
-						continue;
-
-					// Cumulative division distributes rounding pixels without losing any height.
-					for (auto offset = std::int32_t{}; offset < placement.RowSpan; ++offset)
+					auto tracks = configuredTracks;
+					if (tracks.empty())
 					{
-						auto previous = deficit * offset / placement.RowSpan;
-						auto next = deficit * (offset + 1) / placement.RowSpan;
-						rowHeights[placement.Row + offset] += next - previous;
+						auto defaultTrack = autoSizeByDefault ? GridTrack::Auto() : GridTrack::Star();
+						tracks.assign(static_cast<std::size_t>(trackCount), defaultTrack);
 					}
-				}
 
-			}
-			if (not rowHeights.empty())
-			{
-				rowTops.resize(m_rows);
-				for (auto row = std::int32_t{ 1 }; row < m_rows; ++row)
-					rowTops[row] = rowTops[row - 1] + rowHeights[row - 1] + rowGap;
-			}
+					auto sizes = std::vector<std::int64_t>(static_cast<std::size_t>(trackCount));
+					for (auto track = std::int32_t{}; track < trackCount; ++track)
+						if (tracks[track].Sizing == GridTrackSizing::Dip)
+							sizes[track] = ClampSize(DipToPixels(tracks[track].Value, getDpi()));
+
+					for (auto placementIndex = std::size_t{}; placementIndex < m_placements.size(); ++placementIndex)
+					{
+						const auto& placement = m_placements[placementIndex];
+						auto start = getStart(placement);
+						if (getSpan(placement) == 1 and tracks[start].Sizing == GridTrackSizing::Auto)
+							sizes[start] = std::max(sizes[start], getPreferredSize(preferredSizes[placementIndex]));
+					}
+
+					auto allocateStarTracks = [&]
+						{
+							auto usedSize = std::int64_t{};
+							auto totalWeight = std::int64_t{};
+							for (auto track = std::int32_t{}; track < trackCount; ++track)
+							{
+								if (tracks[track].Sizing == GridTrackSizing::Star)
+									totalWeight += tracks[track].Value;
+								else
+									usedSize += sizes[track];
+							}
+
+							auto remainingSize = std::max<std::int64_t>(0, availableSize - usedSize);
+							auto remainingWeight = totalWeight;
+							for (auto track = std::int32_t{}; track < trackCount; ++track)
+							{
+								if (tracks[track].Sizing != GridTrackSizing::Star)
+									continue;
+								auto size = remainingWeight == tracks[track].Value
+									? remainingSize
+									: remainingSize * tracks[track].Value / remainingWeight;
+								sizes[track] = size;
+								remainingSize -= size;
+								remainingWeight -= tracks[track].Value;
+							}
+						};
+					allocateStarTracks();
+
+					// Spanning content may enlarge auto tracks, but never fixed or star tracks.
+					for (auto placementIndex = std::size_t{}; placementIndex < m_placements.size(); ++placementIndex)
+					{
+						const auto& placement = m_placements[placementIndex];
+						auto start = getStart(placement);
+						auto span = getSpan(placement);
+						if (span == 1)
+							continue;
+
+						auto spanSize = static_cast<std::int64_t>(gap) * (span - 1);
+						auto autoTrackCount = std::int32_t{};
+						for (auto track = start; track < start + span; ++track)
+						{
+							spanSize += sizes[track];
+							if (tracks[track].Sizing == GridTrackSizing::Auto)
+								++autoTrackCount;
+						}
+						auto deficit = getPreferredSize(preferredSizes[placementIndex]) - spanSize;
+						if (deficit <= 0 or autoTrackCount == 0)
+							continue;
+
+						auto autoTrackIndex = std::int32_t{};
+						for (auto track = start; track < start + span; ++track)
+						{
+							if (tracks[track].Sizing != GridTrackSizing::Auto)
+								continue;
+							auto previous = deficit * autoTrackIndex / autoTrackCount;
+							auto next = deficit * (autoTrackIndex + 1) / autoTrackCount;
+							sizes[track] += next - previous;
+							++autoTrackIndex;
+						}
+					}
+					return sizes;
+				};
+
+			auto availableWidth = std::max<std::int64_t>(0,
+				static_cast<std::int64_t>(referenceRect.right) - referenceRect.left - padding.Left - padding.Right
+				- static_cast<std::int64_t>(columnGap) * (m_columns - 1));
+			auto availableHeight = std::max<std::int64_t>(0,
+				static_cast<std::int64_t>(referenceRect.bottom) - referenceRect.top - padding.Top - padding.Bottom
+				- static_cast<std::int64_t>(rowGap) * (m_rows - 1));
+			auto columnWidths = calculateTracks(
+				m_columnDefinitions,
+				m_columns,
+				false,
+				availableWidth,
+				columnGap,
+				[](const Placement& placement) { return placement.Column; },
+				[](const Placement& placement) { return placement.ColumnSpan; },
+				[](PreferredSize size) { return size.Width; });
+			auto rowHeights = calculateTracks(
+				m_rowDefinitions,
+				m_rows,
+				m_rowSizing == GridRowSizing::Content,
+				availableHeight,
+				rowGap,
+				[](const Placement& placement) { return placement.Row; },
+				[](const Placement& placement) { return placement.RowSpan; },
+				[](PreferredSize size) { return size.Height; });
+
+			auto calculateOffsets = [](const std::vector<std::int64_t>& sizes, std::int32_t gap)
+				{
+					auto offsets = std::vector<std::int64_t>(sizes.size());
+					for (auto index = std::size_t{ 1 }; index < sizes.size(); ++index)
+						offsets[index] = offsets[index - 1] + sizes[index - 1] + gap;
+					return offsets;
+				};
+			auto columnLefts = calculateOffsets(columnWidths, columnGap);
+			auto rowTops = calculateOffsets(rowHeights, rowGap);
 
 			for (const auto& placement : m_placements)
 			{
 				auto parent = Win32::GetParent(placement.Window);
 				auto rect = MapBounds(referenceRect, nullptr, parent);
-				auto width = std::max<std::int64_t>(0,
-					static_cast<std::int64_t>(rect.right) - rect.left - padding.Left - padding.Right
-					- static_cast<std::int64_t>(columnGap) * (m_columns - 1));
-
-				// Cumulative boundaries distribute rounding pixels without leaving unused space.
-				auto left = width * placement.Column / m_columns;
-				auto right = width * (static_cast<std::int64_t>(placement.Column) + placement.ColumnSpan) / m_columns;
-				auto top = std::int64_t{};
-				auto cellHeight = std::int64_t{};
-				if (rowHeights.empty())
-				{
-					auto height = std::max<std::int64_t>(0,
-						static_cast<std::int64_t>(rect.bottom) - rect.top - padding.Top - padding.Bottom
-						- static_cast<std::int64_t>(rowGap) * (m_rows - 1));
-					auto rowTop = height * placement.Row / m_rows;
-					auto bottom = height * (static_cast<std::int64_t>(placement.Row) + placement.RowSpan) / m_rows;
-					top = rowTop + static_cast<std::int64_t>(rowGap) * placement.Row;
-					cellHeight = ClampSize(bottom - rowTop
-						+ static_cast<std::int64_t>(rowGap) * (placement.RowSpan - 1));
-				}
-				else
-				{
-					top = rowTops[placement.Row];
-					cellHeight = static_cast<std::int64_t>(rowGap) * (placement.RowSpan - 1);
-					for (auto row = placement.Row; row < placement.Row + placement.RowSpan; ++row)
-						cellHeight += rowHeights[row];
-					cellHeight = ClampSize(cellHeight);
-				}
-				auto x = static_cast<std::int64_t>(rect.left) + padding.Left + left
-					+ static_cast<std::int64_t>(columnGap) * placement.Column;
-				auto y = static_cast<std::int64_t>(rect.top) + padding.Top + top;
-				auto cellWidth = ClampSize(right - left
-					+ static_cast<std::int64_t>(columnGap) * (placement.ColumnSpan - 1));
+				auto x = static_cast<std::int64_t>(rect.left) + padding.Left + columnLefts[placement.Column];
+				auto y = static_cast<std::int64_t>(rect.top) + padding.Top + rowTops[placement.Row];
+				auto cellWidth = static_cast<std::int64_t>(columnGap) * (placement.ColumnSpan - 1);
+				for (auto column = placement.Column; column < placement.Column + placement.ColumnSpan; ++column)
+					cellWidth += columnWidths[column];
+				cellWidth = ClampSize(cellWidth);
+				auto cellHeight = static_cast<std::int64_t>(rowGap) * (placement.RowSpan - 1);
+				for (auto row = placement.Row; row < placement.Row + placement.RowSpan; ++row)
+					cellHeight += rowHeights[row];
+				cellHeight = ClampSize(cellHeight);
 				auto controlWidth = cellWidth;
 				auto controlHeight = cellHeight;
 				if (placement.Options.Horizontal != HorizontalAlignment::Stretch
@@ -364,6 +469,21 @@ export namespace MultiControlSamples
 		}
 
 	private:
+		[[nodiscard]]
+		static constexpr auto IsValidTrack(GridTrack track) noexcept -> bool
+		{
+			switch (track.Sizing)
+			{
+				case GridTrackSizing::Auto:
+					return track.Value == 0;
+				case GridTrackSizing::Dip:
+					return track.Value >= 0;
+				case GridTrackSizing::Star:
+					return track.Value > 0;
+			}
+			return false;
+		}
+
 		struct Placement
 		{
 			Win32::HWND Window;
@@ -399,7 +519,8 @@ export namespace MultiControlSamples
 		std::int32_t m_columnGap = 0;
 		bool m_columnGapIsDip = false;
 		GridRowSizing m_rowSizing = GridRowSizing::Equal;
-		std::vector<GridRow> m_rowDefinitions;
+		std::vector<GridTrack> m_rowDefinitions;
+		std::vector<GridTrack> m_columnDefinitions;
 		std::vector<Placement> m_placements;
 	};
 }

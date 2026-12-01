@@ -22,16 +22,20 @@ export namespace MultiControlSamples
 	public:
 		struct CreateArgs
 		{
+			std::wstring ClassName = L"ProgressBarSamplesMainWindow";
+			Win32::DWORD Style = Win32::WindowStyles::OverlappedWindow | Win32::WindowStyles::Visible;
+			Win32::DWORD ExtendedStyle = 0;
 			std::wstring Title = L"";
 			int X = 0;
 			int Y = 0;
 			unsigned Width = 0;
 			unsigned Height = 0;
+			TopLevelWindowCallbacks Callbacks;
 		};
 
 	public:
-		TopLevelWindow(TopLevelWindowCallbacks callbacks) 
-			: m_callbacks(std::move(callbacks)) 
+		TopLevelWindow(CreateArgs&& args)
+			: m_callbacks(std::move(args.Callbacks)) 
 		{}
 
 		//
@@ -47,16 +51,6 @@ export namespace MultiControlSamples
 		//
 		// Public methods
 	public:
-		[[nodiscard]]
-		constexpr auto GetDefaultParams(this auto&&) noexcept -> CustomWindowParams
-		{
-			return {
-				.ClassName = std::wstring{ L"ProgressBarSamplesMainWindow" },
-				.Style = Win32::WindowStyles::OverlappedWindow | Win32::WindowStyles::Visible,
-				.ExtendedStyle = 0
-			};
-		}
-
 		constexpr auto SetCallbacks(this auto&& self, TopLevelWindowCallbacks callbacks) noexcept -> decltype(self)
 		{
 			self.m_callbacks = std::move(callbacks);

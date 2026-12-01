@@ -23,11 +23,15 @@ export namespace MultiControlSamples
 			constexpr auto Columns = 3;
 			GridLayout{ self.m_panel.GetHwnd(), LayoutBounds::Client }
 				.Rows({
-					GridRow::Dip(30),
-					GridRow::Dip(30),
-					GridRow::Dip(80)
+					GridTrack::Dip(15),
+					GridTrack::Dip(30),
+					GridTrack::Dip(60)
 				})
-				.Columns(Columns)
+				.Columns({
+					GridTrack::Star(),
+					GridTrack::Star(),
+					GridTrack::Star()
+				})
 				.PaddingDip({ .Left = 10, .Top = 10, .Right = 10, .Bottom = 10 })
 				.RowGapDip(10)
 				.Add(self.m_titleLabel.GetHwnd(),			0, 0, 1, Columns, GridItemOptions{})
@@ -70,7 +74,7 @@ export namespace MultiControlSamples
 				.X = 0,
 				.Y = 0,
 				.Width = 300,
-				.Height = 30,
+				.Height = 15,
 				.Parent = m_panel.GetHwnd()
 			};
 

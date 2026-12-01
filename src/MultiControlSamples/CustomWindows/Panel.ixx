@@ -11,6 +11,9 @@ export namespace MultiControlSamples
 	public:
 		struct CreateArgs
 		{
+			std::wstring ClassName = L"CustomPanel";
+			Win32::DWORD Style = Win32::WindowStyles::Child | Win32::WindowStyles::Visible | Win32::WindowStyles::ClipChildren;
+			Win32::DWORD ExtendedStyle = 0;
 			int X = 0;
 			int Y = 0;
 			unsigned Width = 0;
@@ -20,6 +23,7 @@ export namespace MultiControlSamples
 
 	public:
 		Panel() = default;
+		Panel(const CreateArgs&) {}
 
 		//
 		// No copy semantics
@@ -34,20 +38,6 @@ export namespace MultiControlSamples
 		//
 		// Public methods
 	public:
-		[[nodiscard]]
-		constexpr auto GetDefaultParams(this auto&&) noexcept -> CustomWindowParams
-		{
-			constexpr auto Style = 
-				Win32::WindowStyles::Child 
-				| Win32::WindowStyles::Visible 
-				// ClipChildren is important for the panel to avoid drawing over its child controls
-				| Win32::WindowStyles::ClipChildren;
-			return {
-				.ClassName = L"CustomPanel",
-				.Style = Style,
-			};
-		}
-
 		auto SetFontOnHierarchy(this auto&& self, Win32::HFONT font) -> decltype(self)
 		{
 			if (not self.GetHwnd())
