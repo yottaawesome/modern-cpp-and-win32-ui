@@ -23,16 +23,21 @@ export namespace MultiControlSamples
 
 			std::move_only_function<auto()->void> OnClick;
 		};
-
-		std::move_only_function<auto()->void> OnClick;
 		
+	public:
 		Button(CreateArgs&& args) 
 			: OnClick{ std::move(args.OnClick) }
 		{ }
 
-		Button(std::move_only_function<auto()->void> onClick)
-			: OnClick{ std::move(onClick) }
-		{ }
+	public:
+		std::move_only_function<auto()->void> OnClick;
+
+		auto SetText(this auto&& self, const std::wstring& text) -> decltype(self)
+		{
+			if (auto hwnd = self.GetHwnd(); hwnd)
+				Win32::SetWindowTextW(hwnd, text.data());
+			return self;
+		}
 
 		auto HandleMessage(this auto&& self, Win32::HWND hwnd, Win32::UINT msg, Win32::WPARAM wParam, Win32::LPARAM lParam) -> Win32::LRESULT
 		{

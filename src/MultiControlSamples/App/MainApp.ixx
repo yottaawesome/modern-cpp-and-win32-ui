@@ -16,10 +16,7 @@ export namespace MultiControlSamples
 	class MainApp
 	{
 	public:
-		using MainWindow = CustomWindow<TopLevelWindow>;
-
 		MainApp() = default;
-
 		MainApp(const MainApp&) = delete;
 		MainApp& operator=(const MainApp&) = delete;
 
@@ -27,13 +24,10 @@ export namespace MultiControlSamples
 		auto Run() -> int
 		{
 			auto msg = Win32::MSG{};
-			while (true)
+			while (auto result = Win32::GetMessageW(&msg, nullptr, 0, 0))
 			{
-				auto result = Win32::GetMessageW(&msg, nullptr, 0, 0);
-				if (not result)
-					break;
 				if (result == -1)
-					throw Error::RuntimeError{ "Error retrieving message from the message queue" };
+					throw Error::Win32Error{ Win32::GetLastError(), "Error retrieving message from the message queue" };
 				Win32::TranslateMessage(&msg);
 				Win32::DispatchMessageW(&msg);
 			}
@@ -44,6 +38,7 @@ export namespace MultiControlSamples
 	private:
 		inline static auto CommonControlsInitialized = [] -> bool { return Win32::InitCommonControls(), true; }();
 
+		using MainWindow = CustomWindow<TopLevelWindow>;
 		MainWindow m_mainWindow =
 			MainWindow::CreateArgs{
 				.Title = L"Progress Bar Samples",

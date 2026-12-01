@@ -73,6 +73,7 @@ export namespace Win32
 		::CREATESTRUCT,
 		::NONCLIENTMETRICSW,
 		::POINT,
+		::SetWindowTextW,
 		::GetStockObject,
 		::GetWindowRect,
 		::MapWindowPoints,

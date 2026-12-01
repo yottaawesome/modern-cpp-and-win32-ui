@@ -96,7 +96,11 @@ export namespace MultiControlSamples
 				.Width = static_cast<unsigned>(DipToPixels(m_buttonDims.Width, m_panel.GetDpi())),
 				.Height = static_cast<unsigned>(DipToPixels(m_buttonDims.Height, m_panel.GetDpi())),
 				.Parent = m_panel.GetHwnd(),
-				.OnClick = [this] { m_progressBar.AdvanceIncrement(); }
+				.OnClick = 
+					[this] 
+					{ 
+						m_progressBar.AdvanceIncrement(); 
+					}
 			};
 
 		ButtonControl m_decrementButton =
@@ -107,7 +111,11 @@ export namespace MultiControlSamples
 				.Width = static_cast<unsigned>(DipToPixels(m_buttonDims.Width, m_panel.GetDpi())),
 				.Height = static_cast<unsigned>(DipToPixels(m_buttonDims.Height, m_panel.GetDpi())),
 				.Parent = m_panel.GetHwnd(),
-				.OnClick = [this] { m_progressBar.Decrement(10); }
+				.OnClick = 
+					[this] 
+					{ 
+						m_progressBar.Decrement(10); 
+					}
 			};
 
 		ButtonControl m_marqueeModeButton =
@@ -118,7 +126,13 @@ export namespace MultiControlSamples
 				.Width = static_cast<unsigned>(DipToPixels(m_buttonDims.Width, m_panel.GetDpi())),
 				.Height = static_cast<unsigned>(DipToPixels(m_buttonDims.Height, m_panel.GetDpi())),
 				.Parent = m_panel.GetHwnd(),
-				.OnClick = [this] { m_progressBar.SetMarquee(not m_progressBar.IsMarqueeEnabled(), 30); }
+				.OnClick = 
+					[this] 
+					{ 
+						auto isMarqueeEnabled = m_progressBar.IsMarqueeEnabled();
+						m_progressBar.SetMarquee(not isMarqueeEnabled, 30); 
+						m_marqueeModeButton.SetText(isMarqueeEnabled ? L"Set Marquee Mode" : L"Disable Marquee Mode");
+					}
 			};
 	};
 }
