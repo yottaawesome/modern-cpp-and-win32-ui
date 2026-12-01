@@ -88,6 +88,8 @@ export namespace MultiControlSamples
 		{
 			if (count <= 0)
 				throw Error::RuntimeError{ "Grid row count must be positive" };
+			if (count != m_rows)
+				m_rowGaps.clear();
 			m_rows = count;
 			m_rowDefinitions.clear();
 			return *this;
@@ -101,6 +103,8 @@ export namespace MultiControlSamples
 				throw Error::RuntimeError{ "Grid row count is too large" };
 			if (std::ranges::any_of(rows, [](GridTrack track) { return not IsValidTrack(track); }))
 				throw Error::RuntimeError{ "Invalid grid row definition" };
+			if (rows.size() != static_cast<std::size_t>(m_rows))
+				m_rowGaps.clear();
 			m_rows = static_cast<std::int32_t>(rows.size());
 			m_rowDefinitions.assign(rows);
 			return *this;
@@ -110,6 +114,8 @@ export namespace MultiControlSamples
 		{
 			if (count <= 0)
 				throw Error::RuntimeError{ "Grid column count must be positive" };
+			if (count != m_columns)
+				m_columnGaps.clear();
 			m_columns = count;
 			m_columnDefinitions.clear();
 			return *this;
@@ -123,6 +129,8 @@ export namespace MultiControlSamples
 				throw Error::RuntimeError{ "Grid column count is too large" };
 			if (std::ranges::any_of(columns, [](GridTrack track) { return not IsValidTrack(track); }))
 				throw Error::RuntimeError{ "Invalid grid column definition" };
+			if (columns.size() != static_cast<std::size_t>(m_columns))
+				m_columnGaps.clear();
 			m_columns = static_cast<std::int32_t>(columns.size());
 			m_columnDefinitions.assign(columns);
 			return *this;
@@ -153,6 +161,7 @@ export namespace MultiControlSamples
 				throw Error::RuntimeError{ "Grid row gap must be non-negative" };
 			m_rowGap = gap;
 			m_rowGapIsDip = false;
+			m_rowGaps.clear();
 			return *this;
 		}
 
@@ -161,6 +170,23 @@ export namespace MultiControlSamples
 			if (gap < 0)
 				throw Error::RuntimeError{ "Grid DIP row gap must be non-negative" };
 			m_rowGap = gap;
+			m_rowGapIsDip = true;
+			m_rowGaps.clear();
+			return *this;
+		}
+
+		auto RowGaps(std::initializer_list<std::int32_t> gaps) -> GridLayout&
+		{
+			ValidateGaps(gaps, m_rows, "Grid row gaps must match the configured row boundaries");
+			m_rowGaps.assign(gaps);
+			m_rowGapIsDip = false;
+			return *this;
+		}
+
+		auto RowGapsDip(std::initializer_list<std::int32_t> gaps) -> GridLayout&
+		{
+			ValidateGaps(gaps, m_rows, "Grid DIP row gaps must match the configured row boundaries");
+			m_rowGaps.assign(gaps);
 			m_rowGapIsDip = true;
 			return *this;
 		}
@@ -182,6 +208,7 @@ export namespace MultiControlSamples
 				throw Error::RuntimeError{ "Grid column gap must be non-negative" };
 			m_columnGap = gap;
 			m_columnGapIsDip = false;
+			m_columnGaps.clear();
 			return *this;
 		}
 
@@ -190,6 +217,23 @@ export namespace MultiControlSamples
 			if (gap < 0)
 				throw Error::RuntimeError{ "Grid DIP column gap must be non-negative" };
 			m_columnGap = gap;
+			m_columnGapIsDip = true;
+			m_columnGaps.clear();
+			return *this;
+		}
+
+		auto ColumnGaps(std::initializer_list<std::int32_t> gaps) -> GridLayout&
+		{
+			ValidateGaps(gaps, m_columns, "Grid column gaps must match the configured column boundaries");
+			m_columnGaps.assign(gaps);
+			m_columnGapIsDip = false;
+			return *this;
+		}
+
+		auto ColumnGapsDip(std::initializer_list<std::int32_t> gaps) -> GridLayout&
+		{
+			ValidateGaps(gaps, m_columns, "Grid DIP column gaps must match the configured column boundaries");
+			m_columnGaps.assign(gaps);
 			m_columnGapIsDip = true;
 			return *this;
 		}
@@ -272,8 +316,41 @@ export namespace MultiControlSamples
 					.Bottom = DipToPixels(padding.Bottom, currentDpi)
 				};
 			}
-			auto rowGap = m_rowGapIsDip ? DipToPixels(m_rowGap, getDpi()) : m_rowGap;
-			auto columnGap = m_columnGapIsDip ? DipToPixels(m_columnGap, getDpi()) : m_columnGap;
+			auto resolveGaps =
+				[&](
+					const std::vector<std::int32_t>& configuredGaps,
+					std::int32_t trackCount,
+					std::int32_t defaultGap,
+					bool isDip,
+					std::string_view error
+				)
+				{
+					if (not configuredGaps.empty()
+						and configuredGaps.size() != static_cast<std::size_t>(trackCount - 1))
+						throw Error::RuntimeError{ std::string{ error } };
+					auto gaps = configuredGaps;
+					if (gaps.empty())
+						gaps.assign(static_cast<std::size_t>(trackCount - 1), defaultGap);
+					if (isDip)
+					{
+						auto currentDpi = getDpi();
+						std::ranges::transform(gaps, gaps.begin(),
+							[&](std::int32_t gap) { return DipToPixels(gap, currentDpi); });
+					}
+					return gaps;
+				};
+			auto rowGaps = resolveGaps(
+				m_rowGaps,
+				m_rows,
+				m_rowGap,
+				m_rowGapIsDip,
+				"Grid row gaps no longer match the configured row boundaries");
+			auto columnGaps = resolveGaps(
+				m_columnGaps,
+				m_columns,
+				m_columnGap,
+				m_columnGapIsDip,
+				"Grid column gaps no longer match the configured column boundaries");
 
 			struct PreferredSize
 			{
@@ -298,7 +375,7 @@ export namespace MultiControlSamples
 					std::int32_t trackCount,
 					bool autoSizeByDefault,
 					std::int64_t availableSize,
-					std::int32_t gap,
+					const std::vector<std::int32_t>& gaps,
 					auto getStart,
 					auto getSpan,
 					auto getPreferredSize
@@ -361,7 +438,9 @@ export namespace MultiControlSamples
 						if (span == 1)
 							continue;
 
-						auto spanSize = static_cast<std::int64_t>(gap) * (span - 1);
+						auto spanSize = std::int64_t{};
+						for (auto gap = start; gap < start + span - 1; ++gap)
+							spanSize += gaps[gap];
 						auto autoTrackCount = std::int32_t{};
 						for (auto track = start; track < start + span; ++track)
 						{
@@ -387,18 +466,22 @@ export namespace MultiControlSamples
 					return sizes;
 				};
 
+			auto sumGaps = [](const std::vector<std::int32_t>& gaps)
+				{
+					return std::accumulate(gaps.begin(), gaps.end(), std::int64_t{});
+				};
 			auto availableWidth = std::max<std::int64_t>(0,
 				static_cast<std::int64_t>(referenceRect.right) - referenceRect.left - padding.Left - padding.Right
-				- static_cast<std::int64_t>(columnGap) * (m_columns - 1));
+				- sumGaps(columnGaps));
 			auto availableHeight = std::max<std::int64_t>(0,
 				static_cast<std::int64_t>(referenceRect.bottom) - referenceRect.top - padding.Top - padding.Bottom
-				- static_cast<std::int64_t>(rowGap) * (m_rows - 1));
+				- sumGaps(rowGaps));
 			auto columnWidths = calculateTracks(
 				m_columnDefinitions,
 				m_columns,
 				false,
 				availableWidth,
-				columnGap,
+				columnGaps,
 				[](const Placement& placement) { return placement.Column; },
 				[](const Placement& placement) { return placement.ColumnSpan; },
 				[](PreferredSize size) { return size.Width; });
@@ -407,20 +490,21 @@ export namespace MultiControlSamples
 				m_rows,
 				m_rowSizing == GridRowSizing::Content,
 				availableHeight,
-				rowGap,
+				rowGaps,
 				[](const Placement& placement) { return placement.Row; },
 				[](const Placement& placement) { return placement.RowSpan; },
 				[](PreferredSize size) { return size.Height; });
 
-			auto calculateOffsets = [](const std::vector<std::int64_t>& sizes, std::int32_t gap)
+			auto calculateOffsets =
+				[](const std::vector<std::int64_t>& sizes, const std::vector<std::int32_t>& gaps)
 				{
 					auto offsets = std::vector<std::int64_t>(sizes.size());
 					for (auto index = std::size_t{ 1 }; index < sizes.size(); ++index)
-						offsets[index] = offsets[index - 1] + sizes[index - 1] + gap;
+						offsets[index] = offsets[index - 1] + sizes[index - 1] + gaps[index - 1];
 					return offsets;
 				};
-			auto columnLefts = calculateOffsets(columnWidths, columnGap);
-			auto rowTops = calculateOffsets(rowHeights, rowGap);
+			auto columnLefts = calculateOffsets(columnWidths, columnGaps);
+			auto rowTops = calculateOffsets(rowHeights, rowGaps);
 
 			for (const auto& placement : m_placements)
 			{
@@ -428,13 +512,17 @@ export namespace MultiControlSamples
 				auto rect = MapBounds(referenceRect, nullptr, parent);
 				auto x = static_cast<std::int64_t>(rect.left) + padding.Left + columnLefts[placement.Column];
 				auto y = static_cast<std::int64_t>(rect.top) + padding.Top + rowTops[placement.Row];
-				auto cellWidth = static_cast<std::int64_t>(columnGap) * (placement.ColumnSpan - 1);
+				auto cellWidth = std::int64_t{};
 				for (auto column = placement.Column; column < placement.Column + placement.ColumnSpan; ++column)
 					cellWidth += columnWidths[column];
+				for (auto gap = placement.Column; gap < placement.Column + placement.ColumnSpan - 1; ++gap)
+					cellWidth += columnGaps[gap];
 				cellWidth = ClampSize(cellWidth);
-				auto cellHeight = static_cast<std::int64_t>(rowGap) * (placement.RowSpan - 1);
+				auto cellHeight = std::int64_t{};
 				for (auto row = placement.Row; row < placement.Row + placement.RowSpan; ++row)
 					cellHeight += rowHeights[row];
+				for (auto gap = placement.Row; gap < placement.Row + placement.RowSpan - 1; ++gap)
+					cellHeight += rowGaps[gap];
 				cellHeight = ClampSize(cellHeight);
 				auto controlWidth = cellWidth;
 				auto controlHeight = cellHeight;
@@ -484,6 +572,18 @@ export namespace MultiControlSamples
 			return false;
 		}
 
+		static void ValidateGaps(
+			std::initializer_list<std::int32_t> gaps,
+			std::int32_t trackCount,
+			std::string_view countError
+		)
+		{
+			if (gaps.size() != static_cast<std::size_t>(trackCount - 1))
+				throw Error::RuntimeError{ std::string{ countError } };
+			if (std::ranges::any_of(gaps, [](std::int32_t gap) { return gap < 0; }))
+				throw Error::RuntimeError{ "Grid gaps must be non-negative" };
+		}
+
 		struct Placement
 		{
 			Win32::HWND Window;
@@ -516,8 +616,10 @@ export namespace MultiControlSamples
 		bool m_paddingIsDip = false;
 		std::int32_t m_rowGap = 0;
 		bool m_rowGapIsDip = false;
+		std::vector<std::int32_t> m_rowGaps;
 		std::int32_t m_columnGap = 0;
 		bool m_columnGapIsDip = false;
+		std::vector<std::int32_t> m_columnGaps;
 		GridRowSizing m_rowSizing = GridRowSizing::Equal;
 		std::vector<GridTrack> m_rowDefinitions;
 		std::vector<GridTrack> m_columnDefinitions;

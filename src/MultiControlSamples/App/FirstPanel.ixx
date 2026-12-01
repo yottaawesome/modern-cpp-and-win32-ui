@@ -29,8 +29,9 @@ export namespace MultiControlSamples
 				})
 				.Columns({ 1, 1, 3, 3 })
 				.PaddingDip({ .Left = 10, .Top = 10, .Right = 10, .Bottom = 10 })
-				.RowGapDip(3)
-				.ColumnGapDip(3)
+				.RowGapsDip({ 3, 3, 3 })
+				.ColumnGapsDip(2, { 3, 3 })
+				.ColumnGapDip(3, 3)
 				.Add(self.m_titleLabel.GetHwnd(),			0, 0)
 
 				.Add(self.m_progressBar.GetHwnd(),			1, 0)
