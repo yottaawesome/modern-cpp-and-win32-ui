@@ -20,7 +20,7 @@ export namespace MultiControlSamples
 		{
 			self.m_panel.ResizeToParent(0, 0, 0, 0);
 
-			constexpr auto Columns = 3;
+			constexpr auto Columns = 6;
 			GridLayout{ self.m_panel.GetHwnd(), LayoutBounds::Client }
 				.Rows({
 					GridTrack::Dip(15),
@@ -30,7 +30,10 @@ export namespace MultiControlSamples
 				.Columns({
 					GridTrack::Star(),
 					GridTrack::Star(),
-					GridTrack::Star()
+					GridTrack::Star(),
+					GridTrack::Star(),
+					GridTrack::Star(),
+					GridTrack::Star(),
 				})
 				.PaddingDip({ .Left = 10, .Top = 10, .Right = 10, .Bottom = 10 })
 				.RowGapDip(10)
@@ -39,6 +42,12 @@ export namespace MultiControlSamples
 				.Add(self.m_incrementButton.GetHwnd(),		2, 0, 1, 1, GridItemOptions{})
 				.Add(self.m_decrementButton.GetHwnd(),		2, 1, 1, 1, GridItemOptions{})
 				.Add(self.m_marqueeModeButton.GetHwnd(),	2, 2, 1, 1, GridItemOptions{})
+
+				.Add(self.m_setErrorButton.GetHwnd(), 2, 3, 1, 1, GridItemOptions{})
+				.Add(self.m_setPausedButton.GetHwnd(), 2, 4, 1, 1, GridItemOptions{})
+				.Add(self.m_setNormalButton.GetHwnd(), 2, 5, 1, 1, GridItemOptions{})
+
+
 				.Apply();
 
 			return self;
@@ -134,5 +143,50 @@ export namespace MultiControlSamples
 						m_marqueeModeButton.SetText(isMarqueeEnabled ? L"Set Marquee Mode" : L"Disable Marquee Mode");
 					}
 			};
+
+		ButtonControl m_setErrorButton =
+			ButtonControl::CreateArgs{
+				.TitleOrText = L"Set Error",
+				.X = DipToPixels(m_buttonDims.X, m_panel.GetDpi()),
+				.Y = DipToPixels(m_buttonDims.Y, m_panel.GetDpi()),
+				.Width = static_cast<unsigned>(DipToPixels(m_buttonDims.Width, m_panel.GetDpi())),
+				.Height = static_cast<unsigned>(DipToPixels(m_buttonDims.Height, m_panel.GetDpi())),
+				.Parent = m_panel.GetHwnd(),
+				.OnClick =
+					[this]
+					{
+						m_progressBar.SetErrorState();
+					}
+			};
+
+		ButtonControl m_setPausedButton =
+			ButtonControl::CreateArgs{
+				.TitleOrText = L"Set Paused",
+				.X = DipToPixels(m_buttonDims.X, m_panel.GetDpi()),
+				.Y = DipToPixels(m_buttonDims.Y, m_panel.GetDpi()),
+				.Width = static_cast<unsigned>(DipToPixels(m_buttonDims.Width, m_panel.GetDpi())),
+				.Height = static_cast<unsigned>(DipToPixels(m_buttonDims.Height, m_panel.GetDpi())),
+				.Parent = m_panel.GetHwnd(),
+				.OnClick =
+					[this]
+					{
+						m_progressBar.SetPausedState();
+					}
+		};
+
+		ButtonControl m_setNormalButton =
+			ButtonControl::CreateArgs{
+				.TitleOrText = L"Set Normal",
+				.X = DipToPixels(m_buttonDims.X, m_panel.GetDpi()),
+				.Y = DipToPixels(m_buttonDims.Y, m_panel.GetDpi()),
+				.Width = static_cast<unsigned>(DipToPixels(m_buttonDims.Width, m_panel.GetDpi())),
+				.Height = static_cast<unsigned>(DipToPixels(m_buttonDims.Height, m_panel.GetDpi())),
+				.Parent = m_panel.GetHwnd(),
+				.OnClick =
+					[this]
+					{
+						m_progressBar.SetNormalState();
+					}
+		};
 	};
 }
