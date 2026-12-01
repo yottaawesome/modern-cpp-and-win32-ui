@@ -35,12 +35,7 @@ export namespace MultiControlSamples
 		}
 
 	private:
-		inline static auto CommonControlsInitialized = 
-			[] -> bool
-			{
-				Win32::InitCommonControls();
-				return true;
-			}();
+		inline static auto CommonControlsInitialized = [] -> bool { return Win32::InitCommonControls(), true; }();
 
 		MainWindow m_mainWindow =
 			MainWindow::CreateArgs{
