@@ -26,10 +26,10 @@ export namespace MultiControlSamples
 					.Height = WindowLayout::LayoutLength::Percent(100)
 				})
 				.Rows({
-					WindowLayout::GridTrack::Dip(15),
-					WindowLayout::GridTrack::Dip(30),
-					WindowLayout::GridTrack::Dip(50),
-					WindowLayout::GridTrack::Dip(50),
+					WindowLayout::GridTrack::Dip(15), // title
+					WindowLayout::GridTrack::Dip(30), // progress bar
+					WindowLayout::GridTrack::Dip(50), // buttons 1
+					WindowLayout::GridTrack::Dip(50), // buttons 2
 					WindowLayout::GridTrack::Star()
 				})
 				.Columns({ 1, 1, 3, 3, 1 })
