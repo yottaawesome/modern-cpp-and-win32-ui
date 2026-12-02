@@ -10,6 +10,14 @@ Visual Studio 2026 with the `Desktop development with C++` workload is required.
 
 The solution contains the `ModernWin32` static library, the `MultiControlSamples` executable, and a native C++ unit test project. Layout tests can be run through Visual Studio's Test Explorer.
 
+## Using
+
+Open the MultiControlSamples solution and build and the project, then run it. It should initially display an intro panel where you can click a button to launch a sample you wish to view. Currently, only one sample is available -- Progress Bars -- but more will be added.
+
+## Current samples
+
+* **MultiControlSamples:** show a variety of different Win32 controls, including buttons, progress bars, group boxes, along with menus.
+
 ## Concepts that will be covered
 
 * Using various native Win32 controls;
