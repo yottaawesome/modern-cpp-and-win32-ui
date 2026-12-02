@@ -24,13 +24,14 @@ export namespace MultiControlSamples
 	public:
 		auto Run() -> int
 		{
-			auto menuBuilder = MenuBuilder{};
-			auto popupMenuBuilder = 
-				PopupMenuBuilder{L"&File"}
-				.AppendString(1, L"&Exit")
-				.SetExitIconOnItem(1);
-			menuBuilder.Attach(std::move(popupMenuBuilder));
-			menuBuilder.AttachToWindow(m_mainWindow.GetHwnd());
+			[this] -> void
+			{
+				auto menu = MenuBuilder{ m_mainWindow.GetHwnd() };
+				menu.CreatePopupMenu(L"&File")
+					.AppendString(1, L"&Exit")
+					.SetExitIconOnItem(1);
+				menu.Finish();
+			}();
 
 			auto msg = Win32::MSG{};
 			while (auto result = Win32::GetMessageW(&msg, nullptr, 0, 0))
