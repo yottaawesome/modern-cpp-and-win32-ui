@@ -42,7 +42,7 @@ export namespace MultiControlSamples
 					throw Error::Win32Error{ Win32::GetLastError(), "Error retrieving message from the message queue" };
 				Win32::TranslateMessage(&msg);
 				Win32::DispatchMessageW(&msg);
-				m_allPanels.ProcessDeferredSwitch();
+				m_allPanels.SwitchToPanelDeferred();
 			}
 
 			return static_cast<int>(msg.wParam);

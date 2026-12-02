@@ -19,11 +19,16 @@ export namespace MultiControlSamples
 				m_parent, 
 				[this](PanelId sampleId) 
 				{
+					// We cannot immediate switch panels from within this lambda,
+					// as it would destroy IntroPanel while this lambda is still
+					// executing.
 					m_pendingPanel = sampleId;
 				});
 		}
 
-		void ProcessDeferredSwitch()
+		// Deferred panel switch for cases where we are unable to change panels
+		// due to running a callback lambda in the currently executing panel.
+		void SwitchToPanelDeferred()
 		{
 			auto pending = std::exchange(m_pendingPanel, std::nullopt);
 			if (not pending)
