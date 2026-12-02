@@ -13,7 +13,7 @@ export namespace MultiControlSamples
 	public:
 		AllPanels(Win32::HWND parent, auto&& onPanelSwitched)
 			: m_parent{ parent }
-			, OnPanelSwitched{ std::move(onPanelSwitched) }
+			, m_onPanelSwitched{ std::move(onPanelSwitched) }
 		{
 			SwitchToPanel<IntroPanel>(
 				m_parent, 
@@ -23,27 +23,16 @@ export namespace MultiControlSamples
 				});
 		}
 
-		std::move_only_function<auto()->void> OnPanelSwitched;
-
-		auto ProcessPendingSwitch() -> bool
+		void ProcessDeferredSwitch()
 		{
-			if (auto pending = std::exchange(m_pendingPanel, std::nullopt); pending)
-			{
-				switch (*pending)
-				{
-					case PanelId::ProgressBarPanel:
-					{
-						SwitchToPanel<ProgressBarPanel>(m_parent);
-						return true;
-					}
-
-					default:
-						throw Error::RuntimeError{ "Unknown panel ID requested for switch" };
-				}
-			}
-			return false;
+			auto pending = std::exchange(m_pendingPanel, std::nullopt);
+			if (not pending)
+				return;
+			if (*pending == PanelId::ProgressBarPanel)
+				SwitchToPanel<ProgressBarPanel>(m_parent);
+			else
+				throw Error::RuntimeError{ "Unknown panel ID requested for switch" };
 		}
-
 
 		template<typename TPanel>
 		auto SwitchToPanel(this auto&& self, auto&&...args) -> decltype(self)
@@ -59,7 +48,7 @@ export namespace MultiControlSamples
 			);
 			newPanel->Show();
 			self.m_currentPanel.Emplace<std::unique_ptr<TPanel>>(std::move(newPanel));
-			self.OnPanelSwitched();
+			self.m_onPanelSwitched();
 			return self;
 		}
 
@@ -85,6 +74,8 @@ export namespace MultiControlSamples
 		}
 
 	private:
+		std::move_only_function<auto()->void> m_onPanelSwitched;
+
 		std::optional<PanelId> m_pendingPanel;
 		Win32::HWND m_parent = nullptr;
 		stdx::Variant<
