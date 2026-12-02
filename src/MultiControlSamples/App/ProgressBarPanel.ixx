@@ -1,17 +1,16 @@
-export module MultiControlSamples:App.FirstPanel;
+export module MultiControlSamples:App.ProgressBarPanel;
 import stdx;
 import Win32;
-import ModernWin32.Dpi;
+import ModernWin32;
 import :Panel;
-import ModernWin32.Layout;
 import :Controls;
 
 export namespace MultiControlSamples
 {
-	class FirstPanel
+	class ProgressBarPanel
 	{
 	public:
-		FirstPanel(Win32::HWND parent)
+		ProgressBarPanel(Win32::HWND parent)
 			: m_parent{ parent }
 		{
 			ApplyLayout();
@@ -22,6 +21,10 @@ export namespace MultiControlSamples
 			self.m_panel.ResizeToParent(0, 0, 0, 0);
 
 			WindowLayout::UniformRowLayout{ self.m_panel.GetHwnd(), WindowLayout::Bounds::Client }
+				.Region({
+					.Width = WindowLayout::LayoutLength::Percent(100),
+					.Height = WindowLayout::LayoutLength::Percent(100)
+				})
 				.Rows({
 					WindowLayout::GridTrack::Dip(15),
 					WindowLayout::GridTrack::Dip(30),

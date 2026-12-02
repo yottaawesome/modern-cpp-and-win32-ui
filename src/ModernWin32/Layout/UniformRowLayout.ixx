@@ -29,6 +29,14 @@ export namespace WindowLayout
 			: m_referenceWindow{ coordinateWindow }, m_referenceRect{ referenceRect }
 		{}
 
+		// Restricts the layout to a region resolved from the current reference bounds on every Apply().
+		auto Region(LayoutRegion region) -> UniformRowLayout&
+		{
+			ValidateLayoutRegion(region);
+			m_region = region;
+			return *this;
+		}
+
 		// Defaults to one row with one column. Configure rows before columns and before Add().
 		auto Rows(std::int32_t count) -> UniformRowLayout&
 		{
@@ -254,6 +262,7 @@ export namespace WindowLayout
 						throw Error::RuntimeError{ "Failed to retrieve uniform row reference window DPI" };
 					return *dpi;
 				};
+			referenceRect = ResolveRegion(referenceRect, m_region, UsesDip(m_region) ? getDpi() : 96);
 			auto padding = m_padding;
 			if (m_paddingIsDip)
 			{
@@ -506,6 +515,7 @@ export namespace WindowLayout
 		Win32::HWND m_referenceWindow;
 		TLayoutBounds m_bounds;
 		std::optional<Win32::RECT> m_referenceRect;
+		LayoutRegion m_region;
 		std::int32_t m_rows = 1;
 		std::vector<std::int32_t> m_columnsPerRow{ 1 };
 		Margins m_padding{};

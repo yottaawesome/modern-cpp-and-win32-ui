@@ -1,6 +1,7 @@
 export module ModernWin32.Layout:Common;
 import std;
 import Win32;
+import ModernWin32.Dpi;
 import ModernWin32.Error;
 
 export namespace WindowLayout
@@ -19,6 +20,45 @@ export namespace WindowLayout
 		std::int32_t Top = 0;
 		std::int32_t Right = 0;
 		std::int32_t Bottom = 0;
+	};
+
+	enum class LayoutLengthUnit
+	{
+		Pixel,
+		Dip,
+		Percent
+	};
+
+	struct LayoutLength
+	{
+		[[nodiscard]]
+		static constexpr auto Pixel(std::int32_t value) noexcept -> LayoutLength
+		{
+			return { .Unit = LayoutLengthUnit::Pixel, .Value = value };
+		}
+
+		[[nodiscard]]
+		static constexpr auto Dip(std::int32_t value) noexcept -> LayoutLength
+		{
+			return { .Unit = LayoutLengthUnit::Dip, .Value = value };
+		}
+
+		[[nodiscard]]
+		static constexpr auto Percent(std::int32_t value) noexcept -> LayoutLength
+		{
+			return { .Unit = LayoutLengthUnit::Percent, .Value = value };
+		}
+
+		LayoutLengthUnit Unit = LayoutLengthUnit::Pixel;
+		std::int32_t Value = 0;
+	};
+
+	struct LayoutRegion
+	{
+		LayoutLength X = LayoutLength::Pixel(0);
+		LayoutLength Y = LayoutLength::Pixel(0);
+		LayoutLength Width = LayoutLength::Percent(100);
+		LayoutLength Height = LayoutLength::Percent(100);
 	};
 
 	namespace Bounds
@@ -80,5 +120,85 @@ export namespace WindowLayout
 	{
 		return static_cast<int>(std::clamp<std::int64_t>(
 			value, std::numeric_limits<int>::min(), std::numeric_limits<int>::max()));
+	}
+
+	[[nodiscard]]
+	constexpr auto UsesDip(LayoutRegion region) noexcept -> bool
+	{
+		return region.X.Unit == LayoutLengthUnit::Dip
+			or region.Y.Unit == LayoutLengthUnit::Dip
+			or region.Width.Unit == LayoutLengthUnit::Dip
+			or region.Height.Unit == LayoutLengthUnit::Dip;
+	}
+
+	constexpr void ValidateLayoutRegion(LayoutRegion region)
+	{
+		auto validateLength = [](LayoutLength length)
+			{
+				if (length.Unit < LayoutLengthUnit::Pixel or length.Unit > LayoutLengthUnit::Percent)
+					throw Error::RuntimeError{ "Invalid layout region length unit" };
+				if (length.Value < 0)
+					throw Error::RuntimeError{ "Layout region lengths must be non-negative" };
+				if (length.Unit == LayoutLengthUnit::Percent and length.Value > 100)
+					throw Error::RuntimeError{ "Layout region percentages must not exceed 100" };
+			};
+		validateLength(region.X);
+		validateLength(region.Y);
+		validateLength(region.Width);
+		validateLength(region.Height);
+
+		if (region.X.Unit == LayoutLengthUnit::Percent
+			and region.Width.Unit == LayoutLengthUnit::Percent
+			and region.X.Value > 100 - region.Width.Value)
+			throw Error::RuntimeError{ "Layout region horizontal percentages exceed the reference bounds" };
+		if (region.Y.Unit == LayoutLengthUnit::Percent
+			and region.Height.Unit == LayoutLengthUnit::Percent
+			and region.Y.Value > 100 - region.Height.Value)
+			throw Error::RuntimeError{ "Layout region vertical percentages exceed the reference bounds" };
+	}
+
+	[[nodiscard]]
+	auto ResolveRegion(Win32::RECT referenceRect, LayoutRegion region, unsigned dpi = 96) -> Win32::RECT
+	{
+		ValidateLayoutRegion(region);
+
+		auto resolveLength = [dpi](LayoutLength length, std::int64_t extent)
+			{
+				switch (length.Unit)
+				{
+					case LayoutLengthUnit::Pixel:
+						return static_cast<std::int64_t>(length.Value);
+					case LayoutLengthUnit::Dip:
+						return static_cast<std::int64_t>(Dpi::ToPixels(length.Value, dpi));
+					case LayoutLengthUnit::Percent:
+						return extent * length.Value / 100;
+				}
+				std::unreachable();
+			};
+		auto resolveAxis =
+			[&](std::int64_t extent, LayoutLength start, LayoutLength size)
+			{
+				auto startOffset = resolveLength(start, extent);
+				auto endOffset =
+					start.Unit == LayoutLengthUnit::Percent and size.Unit == LayoutLengthUnit::Percent
+					? extent * (start.Value + size.Value) / 100
+					: startOffset + resolveLength(size, extent);
+				startOffset = std::clamp<std::int64_t>(startOffset, 0, extent);
+				endOffset = std::clamp<std::int64_t>(endOffset, startOffset, extent);
+				return std::pair{ startOffset, endOffset };
+			};
+
+		auto referenceWidth = ClampSize(
+			static_cast<std::int64_t>(referenceRect.right) - referenceRect.left);
+		auto referenceHeight = ClampSize(
+			static_cast<std::int64_t>(referenceRect.bottom) - referenceRect.top);
+		auto [left, right] = resolveAxis(referenceWidth, region.X, region.Width);
+		auto [top, bottom] = resolveAxis(referenceHeight, region.Y, region.Height);
+		return {
+			.left = ClampPosition(static_cast<std::int64_t>(referenceRect.left) + left),
+			.top = ClampPosition(static_cast<std::int64_t>(referenceRect.top) + top),
+			.right = ClampPosition(static_cast<std::int64_t>(referenceRect.left) + right),
+			.bottom = ClampPosition(static_cast<std::int64_t>(referenceRect.top) + bottom)
+		};
 	}
 }

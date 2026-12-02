@@ -38,6 +38,7 @@ export namespace MultiControlSamples
 					throw Error::Win32Error{ Win32::GetLastError(), "Error retrieving message from the message queue" };
 				Win32::TranslateMessage(&msg);
 				Win32::DispatchMessageW(&msg);
+				m_allPanels.ProcessPendingSwitch();
 			}
 
 			return static_cast<int>(msg.wParam);
@@ -73,6 +74,12 @@ export namespace MultiControlSamples
 				}
 			};
 
-		AllPanels m_allPanels{ m_mainWindow.GetHwnd() };
+		AllPanels m_allPanels{ 
+			m_mainWindow.GetHwnd(), 
+			[this] 
+			{ 
+				m_mainWindow.SetFontOnHierarchy();
+			} 
+		};
 	};
 }

@@ -1,18 +1,46 @@
 export module MultiControlSamples:App.AllPanels;
 import stdx;
 import Win32;
-import :App.FirstPanel;
+import :App.ProgressBarPanel;
+import :App.IntroPanel;
+import :App.PanelId;
 
 export namespace MultiControlSamples
 {
 	class AllPanels
 	{
 	public:
-		AllPanels(Win32::HWND parent)
+		AllPanels(Win32::HWND parent, auto&& onPanelSwitched)
 			: m_parent{ parent }
+			, OnPanelSwitched{ std::move(onPanelSwitched) }
 		{
-			SwitchToPanel<FirstPanel>(m_parent);
+			SwitchToPanel<IntroPanel>(
+				m_parent, 
+				[this](PanelId sampleId) 
+				{
+					m_pendingPanel = sampleId;
+				});
 		}
+
+		std::move_only_function<auto()->void> OnPanelSwitched;
+
+		auto ProcessPendingSwitch() -> bool
+		{
+			if (auto pending = std::exchange(m_pendingPanel, std::nullopt); pending)
+			{
+				switch (*pending)
+				{
+					case PanelId::ProgressBarPanel:
+					{
+						SwitchToPanel<ProgressBarPanel>(m_parent);
+						return true;
+					}
+				}
+			}
+			return false;
+		}
+
+		std::optional<PanelId> m_pendingPanel;
 
 		template<typename TPanel>
 		auto SwitchToPanel(this auto&& self, auto&&...args) -> decltype(self)
@@ -20,10 +48,15 @@ export namespace MultiControlSamples
 			auto newPanel = std::make_unique<TPanel>(std::forward<decltype(args)>(args)...);
 			self.m_currentPanel.Visit(
 				[](std::monostate) {},
-				[](auto&& panel) { panel->Hide(); }
+				[](auto&& panel) 
+				{ 
+					if (panel) 
+						panel->Hide(); 
+				}
 			);
 			newPanel->Show();
 			self.m_currentPanel.Emplace<std::unique_ptr<TPanel>>(std::move(newPanel));
+			self.OnPanelSwitched();
 			return self;
 		}
 
@@ -50,6 +83,10 @@ export namespace MultiControlSamples
 
 	private:
 		Win32::HWND m_parent = nullptr;
-		stdx::Variant<std::monostate, std::unique_ptr<FirstPanel>> m_currentPanel;
+		stdx::Variant<
+			std::monostate, 
+			std::unique_ptr<IntroPanel>,
+			std::unique_ptr<ProgressBarPanel>
+		> m_currentPanel;
 	};
 }

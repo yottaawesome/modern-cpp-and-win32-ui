@@ -153,8 +153,10 @@
   <ItemGroup>
     <ClCompile Include="App\AllPanels.ixx" />
     <ClCompile Include="App\App.ixx" />
+    <ClCompile Include="App\IntroPanel.ixx" />
     <ClCompile Include="App\MainApp.ixx" />
-    <ClCompile Include="App\FirstPanel.ixx" />
+    <ClCompile Include="App\PanelId.ixx" />
+    <ClCompile Include="App\ProgressBarPanel.ixx" />
     <ClCompile Include="Concepts\Concepts.ixx" />
     <ClCompile Include="Controls\ButtonControl.ixx" />
     <ClCompile Include="Controls\Controls.ixx" />

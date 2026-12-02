@@ -122,6 +122,89 @@ namespace ModernWin32LayoutTests
 			Assert::AreEqual<std::int64_t>(10, result.Height);
 		}
 
+		TEST_METHOD(ResolveRegionScalesWithReferenceBounds)
+		{
+			auto region = LayoutRegion{
+				.X = LayoutLength::Percent(10),
+				.Y = LayoutLength::Percent(20),
+				.Width = LayoutLength::Percent(60),
+				.Height = LayoutLength::Percent(50)
+			};
+			auto small = ResolveRegion({ .right = 100, .bottom = 80 }, region);
+			auto large = ResolveRegion({ .right = 250, .bottom = 160 }, region);
+
+			Assert::AreEqual(10l, small.left);
+			Assert::AreEqual(16l, small.top);
+			Assert::AreEqual(70l, small.right);
+			Assert::AreEqual(56l, small.bottom);
+			Assert::AreEqual(25l, large.left);
+			Assert::AreEqual(32l, large.top);
+			Assert::AreEqual(175l, large.right);
+			Assert::AreEqual(112l, large.bottom);
+		}
+
+		TEST_METHOD(AdjacentPercentageRegionsShareTheirBoundary)
+		{
+			auto reference = Win32::RECT{ .left = 10, .top = 20, .right = 111, .bottom = 73 };
+			auto left = ResolveRegion(reference, {
+				.Width = LayoutLength::Percent(70)
+			});
+			auto right = ResolveRegion(reference, {
+				.X = LayoutLength::Percent(70),
+				.Width = LayoutLength::Percent(30)
+			});
+
+			Assert::AreEqual(left.right, right.left);
+			Assert::AreEqual(reference.left, left.left);
+			Assert::AreEqual(reference.right, right.right);
+		}
+
+		TEST_METHOD(ResolveRegionSupportsDipLengthsAndClampsToReference)
+		{
+			auto region = ResolveRegion(
+				{ .left = 10, .top = 20, .right = 210, .bottom = 120 },
+				{
+					.X = LayoutLength::Dip(10),
+					.Y = LayoutLength::Dip(10),
+					.Width = LayoutLength::Percent(100),
+					.Height = LayoutLength::Percent(100)
+				},
+				144);
+
+			Assert::AreEqual(25l, region.left);
+			Assert::AreEqual(35l, region.top);
+			Assert::AreEqual(210l, region.right);
+			Assert::AreEqual(120l, region.bottom);
+		}
+
+		TEST_METHOD(LayoutsRejectInvalidRegions)
+		{
+			Assert::ExpectException<Error::RuntimeError>([]
+				{
+					GridLayout{ nullptr, Win32::RECT{} }
+						.Region({
+							.X = LayoutLength::Percent(60),
+							.Width = LayoutLength::Percent(50)
+						});
+				});
+			Assert::ExpectException<Error::RuntimeError>([]
+				{
+					UniformRowLayout{ nullptr, Win32::RECT{} }
+						.Region({
+							.Height = LayoutLength::Percent(101)
+						});
+				});
+			Assert::ExpectException<Error::RuntimeError>([]
+				{
+					[[maybe_unused]] auto region = ResolveRegion({}, {
+						.Width = {
+							.Unit = static_cast<LayoutLengthUnit>(100),
+							.Value = 1
+						}
+					});
+				});
+		}
+
 		TEST_METHOD(GridRejectsMismatchedBoundaryGaps)
 		{
 			Assert::ExpectException<Error::RuntimeError>([]

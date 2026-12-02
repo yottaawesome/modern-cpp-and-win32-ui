@@ -1,4 +1,5 @@
 export module MultiControlSamples:App;
 export import :App.MainApp;
 export import :App.AllPanels;
-export import :App.FirstPanel;
+export import :App.ProgressBarPanel;
+export import :App.IntroPanel;
