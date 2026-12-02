@@ -89,7 +89,7 @@ export namespace MultiControlSamples
 
 		StaticLabelControl m_titleLabel =
 			StaticLabelControl::CreateArgs{
-				.TitleOrText = L"Progress Bar Samples",
+				.TitleOrText = L"Progress Bars",
 				.X = 0,
 				.Y = 0,
 				.Width = 300,

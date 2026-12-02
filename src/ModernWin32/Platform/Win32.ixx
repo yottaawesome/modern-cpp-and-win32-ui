@@ -74,6 +74,8 @@ export namespace Win32
 		::CREATESTRUCT,
 		::NONCLIENTMETRICSW,
 		::POINT,
+		::MENUINFO,
+		::SetMenuInfo,
 		::DestroyMenu,
 		::CreateMenu,
 		::CreatePopupMenu,
@@ -126,6 +128,19 @@ export namespace Win32
 		::GetModuleHandleW,
 		::DispatchMessageW
 		;
+
+	namespace MenuInfoMask
+	{
+		enum : unsigned
+		{
+			Style = MIM_STYLE,
+			MaxHeight = MIM_MAXHEIGHT,
+			BackgroundColor = MIM_BACKGROUND,
+			HelpId = MIM_HELPID,
+			Metrics = MIM_MENUDATA,
+			ApplyToSubMenus = MIM_APPLYTOSUBMENUS
+		};
+	}
 	
 	namespace MenuFlags
 	{
@@ -172,7 +187,8 @@ export namespace Win32
 	{
 		enum
 		{
-			WhiteBrush = WHITE_BRUSH
+			WhiteBrush = WHITE_BRUSH,
+			GrayBrush = GRAY_BRUSH,
 		};
 	}
 

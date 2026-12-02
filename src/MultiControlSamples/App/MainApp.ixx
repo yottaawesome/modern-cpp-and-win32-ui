@@ -10,6 +10,7 @@ import :Panel;
 import ModernWin32.Error;
 import :Font;
 import :Util;
+import :WindowMenu;
 
 export namespace MultiControlSamples
 {
@@ -23,6 +24,13 @@ export namespace MultiControlSamples
 	public:
 		auto Run() -> int
 		{
+			auto menuBuilder = MenuBuilder{};
+			auto popupMenuBuilder = 
+				PopupMenuBuilder{L"&File"}
+				.AppendString(1, L"&Exit");
+			menuBuilder.Attach(std::move(popupMenuBuilder));
+			menuBuilder.AttachToWindow(m_mainWindow.GetHwnd());
+
 			auto msg = Win32::MSG{};
 			while (auto result = Win32::GetMessageW(&msg, nullptr, 0, 0))
 			{
