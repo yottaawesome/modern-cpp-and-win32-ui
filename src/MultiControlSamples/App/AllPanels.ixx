@@ -42,7 +42,14 @@ export namespace MultiControlSamples
 		template<typename TPanel>
 		auto SwitchToPanel(this auto&& self, auto&&...args) -> decltype(self)
 		{
+			// To avoid flicker and rendering/responsiveness issues, we first create 
+			// the new panel, hide the old one, show the new panel and then destroy 
+			// the old panel. This ensures that the display is always showing something
+			// and is not getting delayed by the destruction of the old panel.
+			
+			// Create the new panel
 			auto newPanel = std::make_unique<TPanel>(std::forward<decltype(args)>(args)...);
+			// Hide the current panel, if any
 			self.m_currentPanel.Visit(
 				[](std::monostate) {},
 				[](auto&& panel) 
@@ -51,7 +58,9 @@ export namespace MultiControlSamples
 						panel->Hide(); 
 				}
 			);
+			// Show the new panel
 			newPanel->Show();
+			// Replace the old panel with the new one, which destroys the old panel
 			self.m_currentPanel.Emplace<std::unique_ptr<TPanel>>(std::move(newPanel));
 			self.m_onPanelSwitched();
 			return self;
