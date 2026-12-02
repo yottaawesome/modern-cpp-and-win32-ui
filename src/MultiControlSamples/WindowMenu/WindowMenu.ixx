@@ -40,6 +40,17 @@ export namespace MultiControlSamples
 			return self;
 		}
 
+		auto SetExitIconOnItem(this auto&& self, unsigned id) -> decltype(self)
+		{
+			auto info = Win32::MENUITEMINFOW{
+				.cbSize = sizeof(Win32::MENUITEMINFOW),
+				.fMask = Win32::MenuItemInfoMask::Bitmap,
+				.hbmpItem = Win32::HbmMenu::PopupClose
+			};
+			Win32::SetMenuItemInfoW(self.HMenu, id, false, &info);
+			return self;
+		}
+
 		[[nodiscard]]
 		auto Detach(this auto&& self) -> Win32::HMENU
 		{

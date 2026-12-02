@@ -75,6 +75,8 @@ export namespace Win32
 		::NONCLIENTMETRICSW,
 		::POINT,
 		::MENUINFO,
+		::MENUITEMINFOW,
+		::SetMenuItemInfoW,
 		::SetMenuInfo,
 		::DestroyMenu,
 		::CreateMenu,
@@ -129,6 +131,11 @@ export namespace Win32
 		::DispatchMessageW
 		;
 
+	namespace HbmMenu
+	{
+		constexpr auto PopupClose = Constant<HBMMENU_POPUP_CLOSE>{};
+	}
+
 	namespace MenuInfoMask
 	{
 		enum : unsigned
@@ -139,6 +146,14 @@ export namespace Win32
 			HelpId = MIM_HELPID,
 			Metrics = MIM_MENUDATA,
 			ApplyToSubMenus = MIM_APPLYTOSUBMENUS
+		};
+	}
+
+	namespace MenuItemInfoMask
+	{
+		enum
+		{
+			Bitmap = MIIM_BITMAP
 		};
 	}
 	

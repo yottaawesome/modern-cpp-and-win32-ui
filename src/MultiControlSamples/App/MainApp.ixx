@@ -27,7 +27,8 @@ export namespace MultiControlSamples
 			auto menuBuilder = MenuBuilder{};
 			auto popupMenuBuilder = 
 				PopupMenuBuilder{L"&File"}
-				.AppendString(1, L"&Exit");
+				.AppendString(1, L"&Exit")
+				.SetExitIconOnItem(1);
 			menuBuilder.Attach(std::move(popupMenuBuilder));
 			menuBuilder.AttachToWindow(m_mainWindow.GetHwnd());
 
@@ -71,15 +72,16 @@ export namespace MultiControlSamples
 						{
 							m_allPanels.OnDpiChanged(suggested, dpi);
 						},
-					.OnMenuCommand = [](unsigned commandId)
-					{
-						switch (commandId)
+					.OnMenuCommand = 
+						[](unsigned commandId)
 						{
-							case 1: // Exit
-								Win32::PostQuitMessage(0);
-								break;
+							switch (commandId)
+							{
+								case 1: // Exit
+									Win32::PostQuitMessage(0);
+									break;
+							}
 						}
-					}
 				}
 			};
 
