@@ -47,7 +47,12 @@ export namespace MultiControlSamples
 				return m_hMenu;
 			}
 
-			Win32::HMENU m_hMenu = Win32::CreatePopupMenu();
+			Win32::HMENU m_hMenu = 
+				[] -> Win32::HMENU 
+				{
+					auto menu = Win32::CreatePopupMenu(); 
+					return menu ? menu : throw Error::Win32Error{ Win32::GetLastError(), "Failed to create popup menu" };
+				}();
 		};
 
 	public:
@@ -95,6 +100,11 @@ export namespace MultiControlSamples
 
 	private:
 		Win32::HWND m_owningWindow = nullptr;
-		Win32::HMENU m_hMenu = Win32::CreateMenu();
+		Win32::HMENU m_hMenu =
+			[] -> Win32::HMENU
+			{
+				auto menu = Win32::CreateMenu();
+				return menu ? menu : throw Error::Win32Error{ Win32::GetLastError(), "Failed to create menu" };
+			}();
 	};
 }

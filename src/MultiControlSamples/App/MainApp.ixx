@@ -30,6 +30,8 @@ export namespace MultiControlSamples
 				menu.CreatePopupMenu(L"&File")
 					.AppendString(1, L"&Exit")
 					.SetExitIconOnItem(1);
+				menu.CreatePopupMenu(L"&Help")
+					.AppendString(2, L"&About");
 				menu.Finish();
 			}();
 
