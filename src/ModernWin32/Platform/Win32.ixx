@@ -397,6 +397,7 @@ export namespace Win32
 			Visible = WS_VISIBLE,
 			Disabled = WS_DISABLED,
 			ClipChildren = WS_CLIPCHILDREN,
+			ClipSiblings = WS_CLIPSIBLINGS,
 		};
 	}
 

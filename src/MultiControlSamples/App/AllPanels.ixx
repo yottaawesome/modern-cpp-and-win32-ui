@@ -1,6 +1,7 @@
 export module MultiControlSamples:App.AllPanels;
 import stdx;
 import Win32;
+import ModernWin32;
 import :App.ProgressBarPanel;
 import :App.IntroPanel;
 import :App.PanelId;
@@ -35,12 +36,14 @@ export namespace MultiControlSamples
 						SwitchToPanel<ProgressBarPanel>(m_parent);
 						return true;
 					}
+
+					default:
+						throw Error::RuntimeError{ "Unknown panel ID requested for switch" };
 				}
 			}
 			return false;
 		}
 
-		std::optional<PanelId> m_pendingPanel;
 
 		template<typename TPanel>
 		auto SwitchToPanel(this auto&& self, auto&&...args) -> decltype(self)
@@ -82,6 +85,7 @@ export namespace MultiControlSamples
 		}
 
 	private:
+		std::optional<PanelId> m_pendingPanel;
 		Win32::HWND m_parent = nullptr;
 		stdx::Variant<
 			std::monostate, 

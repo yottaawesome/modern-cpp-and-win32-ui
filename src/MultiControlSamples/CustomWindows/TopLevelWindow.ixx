@@ -18,6 +18,7 @@ export namespace MultiControlSamples
 		CallbackFn<> OnMinimized;
 		CallbackFn<unsigned, unsigned> OnRestoreOrResizing;
 		CallbackFn<Win32::RECT, unsigned> OnDpiChanged;
+		CallbackFn<unsigned> OnMenuCommand;
 	};
 
 	class TopLevelWindow
@@ -134,6 +135,11 @@ export namespace MultiControlSamples
 					{
 						Win32::SendMessageW(originatingWindow, Win32::WindowMessages::ReflectedCommand, wParam, lParam);
 						return 0;
+					}
+					// menu command
+					else if (self.m_callbacks.OnMenuCommand)
+					{
+						self.m_callbacks.OnMenuCommand(static_cast<unsigned>(wParam));
 					}
 					return Win32::DefWindowProcW(hwnd, msg, wParam, lParam);
 				}

@@ -202,15 +202,7 @@ export namespace MultiControlSamples
 					}
 		};
 
-		GroupBoxControl m_groupBox =
-			GroupBoxControl::CreateArgs{
-				.TitleOrText = L"About progress bars",
-				.X = Dpi::ToPixels(10, m_panel.GetDpi()),
-				.Y = Dpi::ToPixels(10, m_panel.GetDpi()),
-				.Width = static_cast<unsigned>(Dpi::ToPixels(300, m_panel.GetDpi())),
-				.Height = static_cast<unsigned>(Dpi::ToPixels(100, m_panel.GetDpi())),
-				.Parent = m_panel.GetHwnd()
-		};
+		// Declared here to fix a z-order issue with the group box below
 		StaticLabelControl m_descriptionLabel =
 			StaticLabelControl::CreateArgs{
 				.TitleOrText = L"This is a test",
@@ -220,5 +212,15 @@ export namespace MultiControlSamples
 				.Height = 25,
 				.Parent = m_panel.GetHwnd()
 		};
+		GroupBoxControl m_groupBox =
+			GroupBoxControl::CreateArgs{
+				.TitleOrText = L"About progress bars",
+				.X = Dpi::ToPixels(10, m_panel.GetDpi()),
+				.Y = Dpi::ToPixels(10, m_panel.GetDpi()),
+				.Width = static_cast<unsigned>(Dpi::ToPixels(300, m_panel.GetDpi())),
+				.Height = static_cast<unsigned>(Dpi::ToPixels(100, m_panel.GetDpi())),
+				.Parent = m_panel.GetHwnd()
+		};
+		
 	};
 }

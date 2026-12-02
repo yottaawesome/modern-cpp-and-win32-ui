@@ -17,7 +17,13 @@ export namespace MultiControlSamples
 			unsigned Height = 0;
 			Win32::HWND Parent = nullptr;
 			std::wstring ClassName = Win32::WindowClasses::Button;
-			Win32::DWORD Style = Win32::Button::Styles::GroupBox;
+			Win32::DWORD Style = 
+				Win32::Button::Styles::GroupBox 
+				// This style is required to ensure that the group box does not 
+				// overpaint with other controls in the same parent window.
+				// Group boxes are generally for visual organisation than true
+				// functional grouping, so this style is appropriate.
+				| Win32::WindowStyles::ClipSiblings;
 			Win32::DWORD ExtendedStyle = 0;
 		};
 

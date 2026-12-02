@@ -70,7 +70,16 @@ export namespace MultiControlSamples
 						[this](Win32::RECT suggested, unsigned dpi)
 						{
 							m_allPanels.OnDpiChanged(suggested, dpi);
+						},
+					.OnMenuCommand = [](unsigned commandId)
+					{
+						switch (commandId)
+						{
+							case 1: // Exit
+								Win32::PostQuitMessage(0);
+								break;
 						}
+					}
 				}
 			};
 
