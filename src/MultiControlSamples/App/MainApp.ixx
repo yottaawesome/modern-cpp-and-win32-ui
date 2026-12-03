@@ -57,8 +57,8 @@ export namespace MultiControlSamples
 				.Title = L"Modern C++ and Win32 Controls",
 				.X = Win32::CreateWindowConstants::UseDefault,
 				.Y = Win32::CreateWindowConstants::UseDefault,
-				.Width = 800,
-				.Height = 600,
+				.Width = 1000,
+				.Height = 1000,
 				.Callbacks{
 					.OnMaximized =
 						[this](unsigned width, unsigned height)

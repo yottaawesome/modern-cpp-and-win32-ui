@@ -26,17 +26,18 @@ export namespace MultiControlSamples
 					.Height = WindowLayout::LayoutLength::Percent(100)
 				})
 				.Rows({
-					WindowLayout::GridTrack::Dip(15), // title
+					WindowLayout::GridTrack::Dip(20), // title
 					WindowLayout::GridTrack::Dip(30), // progress bar
 					WindowLayout::GridTrack::Dip(50), // buttons 1
 					WindowLayout::GridTrack::Dip(50), // buttons 2
 					WindowLayout::GridTrack::Star()
 				})
-				.Columns({ 1, 1, 3, 3, 1 })
+				.Columns({ 1, 1, 3, 3, 14 })
 				.PaddingDip({ .Left = 10, .Top = 10, .Right = 10, .Bottom = 10 })
 				.RowGapsDip({ 3, 3, 3, 3 })
 				.ColumnGapsDip(2, { 3, 3 })
 				.ColumnGapDip(3, 3)
+				.ColumnGapDip(4, 3)
 				.Add(self.m_titleLabel.GetHwnd(),			0, 0)
 
 				.Add(self.m_progressBar.GetHwnd(),			1, 0)
@@ -49,7 +50,8 @@ export namespace MultiControlSamples
 				.Add(self.m_setPausedButton.GetHwnd(),		3, 1)
 				.Add(self.m_setNormalButton.GetHwnd(),		3, 2)
 
-				.Add(self.m_groupBox.GetHwnd(), 4, 0)
+				.Add(self.m_groupBox.GetHwnd(), 4, 0, 13)
+				.Add(self.m_verticalProgressBar.GetHwnd(), 4, 13)
 
 				.Apply();
 
@@ -109,6 +111,16 @@ export namespace MultiControlSamples
 				.Parent = m_panel.GetHwnd()
 			};
 
+		ProgressBarControl m_verticalProgressBar =
+			ProgressBarControl::CreateArgs{
+				.X = Dpi::ToPixels(10, m_panel.GetDpi()),
+				.Y = Dpi::ToPixels(10, m_panel.GetDpi()),
+				.Width = static_cast<unsigned>(Dpi::ToPixels(300, m_panel.GetDpi())),
+				.Height = static_cast<unsigned>(Dpi::ToPixels(30, m_panel.GetDpi())),
+				.Parent = m_panel.GetHwnd(),
+				.Style = Win32::ProgressBar::Styles::Smooth | Win32::ProgressBar::Styles::Vertical
+		};
+
 		Dpi::Dimensions m_buttonDims{ 10, 50, 110, 80 };
 		ButtonControl m_incrementButton =
 			ButtonControl::CreateArgs{
@@ -122,6 +134,7 @@ export namespace MultiControlSamples
 					[this] 
 					{ 
 						m_progressBar.AdvanceIncrement(); 
+						m_verticalProgressBar.AdvanceIncrement();
 					}
 			};
 
@@ -137,6 +150,7 @@ export namespace MultiControlSamples
 					[this] 
 					{ 
 						m_progressBar.Decrement(10); 
+						m_verticalProgressBar.Decrement(10);
 					}
 			};
 
@@ -153,6 +167,7 @@ export namespace MultiControlSamples
 					{ 
 						auto isMarqueeEnabled = m_progressBar.IsMarqueeEnabled();
 						m_progressBar.SetMarquee(not isMarqueeEnabled, 30); 
+						m_verticalProgressBar.SetMarquee(not isMarqueeEnabled, 30);
 						m_marqueeModeButton.SetText(isMarqueeEnabled ? L"Set Marquee" : L"Disable Marquee");
 					}
 			};
@@ -169,6 +184,7 @@ export namespace MultiControlSamples
 					[this]
 					{
 						m_progressBar.SetErrorState();
+						m_verticalProgressBar.SetErrorState();
 					}
 			};
 
@@ -184,6 +200,7 @@ export namespace MultiControlSamples
 					[this]
 					{
 						m_progressBar.SetPausedState();
+						m_verticalProgressBar.SetPausedState();
 					}
 		};
 
@@ -199,13 +216,14 @@ export namespace MultiControlSamples
 					[this]
 					{
 						m_progressBar.SetNormalState();
+						m_verticalProgressBar.SetNormalState();
 					}
 		};
 
 		// Declared here to fix a z-order issue with the group box below
 		StaticLabelControl m_descriptionLabel =
 			StaticLabelControl::CreateArgs{
-				.TitleOrText = L"This is a test",
+				.TitleOrText = L"Progress Bars display a bar representing progress in a task. They can be typical bars that fill, or indeterminate (marquee) bars that animate continuously. They can be set to an error or paused states, which changes their visual style. Note that Win32 also offers vertical progress bars (displayed to the right); these behave mostly the same, except for marquee mode, which fills the vertical bar instead of animating continuously.",
 				.X = 25,
 				.Y = 25,
 				.Width = 300,
