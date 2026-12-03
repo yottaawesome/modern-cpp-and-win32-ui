@@ -32,7 +32,11 @@ export namespace MultiControlSamples
 					WindowLayout::GridTrack::Dip(50), // buttons 2
 					WindowLayout::GridTrack::Star()
 				})
-				.Columns({ 1, 1, 3, 3, 14 })
+				.Columns({ 1, 1, 3, 3, 2 })
+				.Columns(4, {
+					WindowLayout::GridTrack::Star(13),
+					WindowLayout::GridTrack::Star()
+				})
 				.PaddingDip({ .Left = 10, .Top = 10, .Right = 10, .Bottom = 10 })
 				.RowGapsDip({ 3, 3, 3, 3 })
 				.ColumnGapsDip(2, { 3, 3 })
@@ -50,8 +54,8 @@ export namespace MultiControlSamples
 				.Add(self.m_setPausedButton.GetHwnd(),		3, 1)
 				.Add(self.m_setNormalButton.GetHwnd(),		3, 2)
 
-				.Add(self.m_groupBox.GetHwnd(), 4, 0, 13)
-				.Add(self.m_verticalProgressBar.GetHwnd(), 4, 13)
+				.Add(self.m_groupBox.GetHwnd(), 4, 0)
+				.Add(self.m_verticalProgressBar.GetHwnd(), 4, 1)
 
 				.Apply();
 
