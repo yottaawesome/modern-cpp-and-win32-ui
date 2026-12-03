@@ -20,7 +20,7 @@ export namespace MultiControlSamples
 		{
 			self.m_panel.ResizeToParent(0, 0, 0, 0);
 
-			WindowLayout::UniformRowLayout{ self.m_panel.GetHwnd(), WindowLayout::Bounds::Client }
+			WindowLayout::GridLayout{ self.m_panel.GetHwnd(), WindowLayout::Bounds::Client }
 				.Region({
 					.Width = WindowLayout::LayoutLength::Percent(100),
 					.Height = WindowLayout::LayoutLength::Percent(100)
@@ -32,19 +32,18 @@ export namespace MultiControlSamples
 					WindowLayout::GridTrack::Dip(50), // buttons 2
 					WindowLayout::GridTrack::Star()
 				})
-				.Columns({ 1, 1, 3, 3, 2 })
-				.Columns(4, {
+				.Columns({
 					WindowLayout::GridTrack::Star(13),
-					WindowLayout::GridTrack::Star()
+					WindowLayout::GridTrack::Star(13),
+					WindowLayout::GridTrack::Star(13),
+					WindowLayout::GridTrack::Star(3)
 				})
 				.PaddingDip({ .Left = 10, .Top = 10, .Right = 10, .Bottom = 10 })
 				.RowGapsDip({ 3, 3, 3, 3 })
-				.ColumnGapsDip(2, { 3, 3 })
-				.ColumnGapDip(3, 3)
-				.ColumnGapDip(4, 3)
-				.Add(self.m_titleLabel.GetHwnd(),			0, 0)
+				.ColumnGapsDip({ 3, 3, 3 })
+				.Add(self.m_titleLabel.GetHwnd(),			0, 0, 1, 4)
 
-				.Add(self.m_progressBar.GetHwnd(),			1, 0)
+				.Add(self.m_progressBar.GetHwnd(),			1, 0, 1, 3)
 				
 				.Add(self.m_incrementButton.GetHwnd(),		2, 0)
 				.Add(self.m_decrementButton.GetHwnd(),		2, 1)
@@ -54,8 +53,8 @@ export namespace MultiControlSamples
 				.Add(self.m_setPausedButton.GetHwnd(),		3, 1)
 				.Add(self.m_setNormalButton.GetHwnd(),		3, 2)
 
-				.Add(self.m_groupBox.GetHwnd(), 4, 0)
-				.Add(self.m_verticalProgressBar.GetHwnd(), 4, 1)
+				.Add(self.m_groupBox.GetHwnd(),				4, 0, 1, 3)
+				.Add(self.m_verticalProgressBar.GetHwnd(),	1, 3, 4, 1)
 
 				.Apply();
 
