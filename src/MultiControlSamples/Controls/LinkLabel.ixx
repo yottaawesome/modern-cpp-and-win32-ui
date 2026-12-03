@@ -39,6 +39,17 @@ export namespace  MultiControlSamples
 		{
 			switch (msg)
 			{
+				case Win32::WindowMessages::SetFont:
+				{
+					auto result = Win32::DefSubclassProc(hwnd, msg, wParam, lParam);
+					// SysLink updates its normal and underlined fonts but may not repaint them.
+					// This can cause visual corruption and garbled text when moving the window
+					// between different monitors.
+					if (lParam)
+						Win32::InvalidateRect(hwnd, nullptr, true);
+					return result;
+				}
+
 				case Win32::WindowMessages::ReflectedNotify:
 				{
 					auto pnmh = reinterpret_cast<Win32::NMHDR*>(lParam);
