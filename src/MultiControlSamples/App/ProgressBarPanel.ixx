@@ -33,10 +33,10 @@ export namespace MultiControlSamples
 					WindowLayout::GridTrack::Star()
 				})
 				.Columns({
-					WindowLayout::GridTrack::Star(13),
-					WindowLayout::GridTrack::Star(13),
-					WindowLayout::GridTrack::Star(13),
-					WindowLayout::GridTrack::Star(3)
+					WindowLayout::GridTrack::Star(),
+					WindowLayout::GridTrack::Star(),
+					WindowLayout::GridTrack::Star(),
+					WindowLayout::GridTrack::Dip(30)
 				})
 				.PaddingDip({ .Left = 10, .Top = 10, .Right = 10, .Bottom = 10 })
 				.RowGapsDip({ 3, 3, 3, 3 })
