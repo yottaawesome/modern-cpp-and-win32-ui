@@ -36,13 +36,16 @@ export namespace MultiControlSamples
 					.Height = WindowLayout::LayoutLength::Percent(100) })
 				.Rows({
 					WindowLayout::GridTrack::Dip(20),
-					WindowLayout::GridTrack::Star() })
-				.Columns({ 1, 1 })
+					WindowLayout::GridTrack::Star(),
+					WindowLayout::GridTrack::Star() 
+				})
+				.Columns({ 1, 1, 1 })
 				.PaddingDip({ .Left = 10, .Top = 10, .Right = 10, .Bottom = 10 })
 				.RowGapDip(3)
 				.ColumnGapDip(3)
 				.Add(self.m_titleLabel.GetHwnd(), 0, 0)
 				.Add(self.m_progressBarSamplesButton.GetHwnd(), 1, 0)
+				.Add(self.m_trackBarSamplesButton.GetHwnd(), 2, 0)
 				.Apply();
 
 			return self;
@@ -95,6 +98,21 @@ export namespace MultiControlSamples
 					[this]
 					{
 						OnSampleSelection(PanelId::ProgressBarPanel);
+					}
+		};
+
+		ButtonControl m_trackBarSamplesButton =
+			ButtonControl::CreateArgs{
+				.TitleOrText = L"Track Bar Samples",
+				.X = Dpi::ToPixels(m_buttonDims.X, m_panel.GetDpi()),
+				.Y = Dpi::ToPixels(m_buttonDims.Y, m_panel.GetDpi()),
+				.Width = static_cast<unsigned>(Dpi::ToPixels(m_buttonDims.Width, m_panel.GetDpi())),
+				.Height = static_cast<unsigned>(Dpi::ToPixels(m_buttonDims.Height, m_panel.GetDpi())),
+				.Parent = m_panel.GetHwnd(),
+				.OnClick =
+					[this]
+					{
+						OnSampleSelection(PanelId::TrackBarPanel);
 					}
 		};
 	};

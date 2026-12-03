@@ -77,6 +77,8 @@ export namespace Win32
 		::MENUINFO,
 		::MENUITEMINFOW,
 		::NMLINK,
+		::MessageBoxW,
+		::MessageBoxExW,
 		::ShellExecuteW,
 		::ShellExecuteExW,
 		::SetMenuItemInfoW,
@@ -136,6 +138,20 @@ export namespace Win32
 
 	constexpr auto True = TRUE;
 	constexpr auto False = FALSE;
+
+	namespace MessageBoxFlags
+	{
+		enum
+		{
+			Ok = MB_OK,
+			IconError = MB_ICONERROR,
+			IconInformation = MB_ICONINFORMATION,
+			IconWarning = MB_ICONWARNING,
+			IconQuestion = MB_ICONQUESTION,
+			IconStop = MB_ICONSTOP,
+			IconExclamation = MB_ICONEXCLAMATION,
+		};
+	}
 
 	namespace HbmMenu
 	{

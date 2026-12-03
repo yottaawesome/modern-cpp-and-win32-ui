@@ -28,10 +28,16 @@ export namespace MultiControlSamples
 			{
 				auto menu = MenuBuilder{ m_mainWindow.GetHwnd() };
 				menu.CreatePopupMenu(L"&File")
-					.AppendString(1, L"&Exit")
-					.SetExitIconOnItem(1);
+					.AppendString(1, L"&Return to Samples Index")
+					.AppendString(2, L"&Exit")
+					.SetExitIconOnItem(2);
+				menu.CreatePopupMenu(L"&Samples")
+					.AppendString(3, L"&Index")
+					.AppendString(4, L"&Progress Bar")
+					.AppendString(5, L"&Track Bar")
+					;
 				menu.CreatePopupMenu(L"&Help")
-					.AppendString(2, L"&About");
+					.AppendString(6, L"&About");
 				menu.Finish();
 			}();
 
@@ -76,13 +82,43 @@ export namespace MultiControlSamples
 							m_allPanels.OnDpiChanged(suggested, dpi);
 						},
 					.OnMenuCommand = 
-						[](unsigned commandId)
+						[this](unsigned commandId)
 						{
 							switch (commandId)
 							{
-								case 1: // Exit
+								case 1: // Samples Index
+								{
+									m_allPanels.BackToIntroPanel();
+									break;
+								}
+
+								case 2: // Exit
+								{
 									Win32::PostQuitMessage(0);
 									break;
+								}
+
+								case 3: // Samples Index
+								{
+									m_allPanels.BackToIntroPanel();
+									break;
+								}
+
+								case 4: // Progress Bar
+								{
+									m_allPanels.SwitchToPanel<ProgressBarPanel>(m_mainWindow.GetHwnd());
+									break;
+								}
+
+								case 5: // Track Bar
+								{
+									Win32::MessageBoxW(
+										m_mainWindow.GetHwnd(),
+										L"This sample is not yet implemented! Check back later.",
+										L"Sorry!",
+										Win32::MessageBoxFlags::Ok | Win32::MessageBoxFlags::IconExclamation);
+									break;
+								}
 							}
 						}
 				}

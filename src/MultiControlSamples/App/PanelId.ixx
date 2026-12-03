@@ -5,6 +5,7 @@ export namespace MultiControlSamples
 	enum class PanelId
 	{
 		IntroPanel = 1,
-		ProgressBarPanel = 2
+		ProgressBarPanel = 2,
+		TrackBarPanel
 	};
 }

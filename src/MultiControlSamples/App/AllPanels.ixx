@@ -15,15 +15,7 @@ export namespace MultiControlSamples
 			: m_parent{ parent }
 			, m_onPanelSwitched{ std::move(onPanelSwitched) }
 		{
-			SwitchToPanel<IntroPanel>(
-				m_parent, 
-				[this](PanelId sampleId) 
-				{
-					// We cannot immediate switch panels from within this lambda,
-					// as it would destroy IntroPanel while this lambda is still
-					// executing.
-					m_pendingPanel = sampleId;
-				});
+			BackToIntroPanel();
 		}
 
 		// Deferred panel switch for cases where we are unable to change panels
@@ -33,10 +25,14 @@ export namespace MultiControlSamples
 			auto pending = std::exchange(m_pendingPanel, std::nullopt);
 			if (not pending)
 				return;
-			if (*pending == PanelId::ProgressBarPanel)
+			else if (*pending == PanelId::ProgressBarPanel)
 				SwitchToPanel<ProgressBarPanel>(m_parent);
 			else
-				throw Error::RuntimeError{ "Unknown panel ID requested for switch" };
+				Win32::MessageBoxW(
+					m_parent, 
+					L"This sample is not yet implemented! Check back later.", 
+					L"Sorry!", 
+					Win32::MessageBoxFlags::Ok | Win32::MessageBoxFlags::IconExclamation);
 		}
 
 		template<typename TPanel>
@@ -64,6 +60,19 @@ export namespace MultiControlSamples
 			self.m_currentPanel.Emplace<std::unique_ptr<TPanel>>(std::move(newPanel));
 			self.m_onPanelSwitched();
 			return self;
+		}
+
+		auto BackToIntroPanel() -> void
+		{
+			SwitchToPanel<IntroPanel>(
+				m_parent,
+				[this](PanelId sampleId)
+				{
+					// We cannot immediate switch panels from within this lambda,
+					// as it would destroy IntroPanel while this lambda is still
+					// executing.
+					m_pendingPanel = sampleId;
+				});
 		}
 
 		auto OnResized(this auto&& self, unsigned width, unsigned height) -> decltype(self)
