@@ -9,3 +9,4 @@ export import :Controls.StatusBarControl;
 export import :Controls.StaticLabelControl;
 export import :Controls.TrackBarControl;
 export import :Controls.TreeViewControl;
+export import :Controls.LinkLabel;

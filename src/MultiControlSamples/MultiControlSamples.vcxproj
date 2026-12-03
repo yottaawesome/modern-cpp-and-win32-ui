@@ -162,6 +162,7 @@
     <ClCompile Include="Controls\Controls.ixx" />
     <ClCompile Include="Controls\ControlWindow.ixx" />
     <ClCompile Include="Controls\GroupBoxControl.ixx" />
+    <ClCompile Include="Controls\LinkLabel.ixx" />
     <ClCompile Include="Controls\StaticLabelControl.ixx" />
     <ClCompile Include="CustomWindows\CustomWindow.ixx" />
     <ClCompile Include="Font\Font.ixx" />

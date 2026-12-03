@@ -317,6 +317,7 @@ export namespace Win32
 		constexpr auto ListView = WC_LISTVIEW;
 		constexpr auto StatusBar = STATUSCLASSNAMEW;
 		constexpr auto TrackBar = TRACKBAR_CLASS;
+		constexpr auto LinkLabel = WC_LINK;
 	}
 
 	namespace Button
