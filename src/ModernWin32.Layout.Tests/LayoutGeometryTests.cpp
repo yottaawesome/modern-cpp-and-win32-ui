@@ -225,5 +225,27 @@ namespace ModernWin32LayoutTests
 						.ColumnGapsDip(1, { 4 });
 				});
 		}
+
+		TEST_METHOD(UniformRowsAcceptWeightedColumns)
+		{
+			UniformRowLayout{ nullptr, Win32::RECT{} }
+				.Rows(2)
+				.Columns({ 2, 3 })
+				.Columns(0, { GridTrack::Star(9), GridTrack::Star(1) });
+		}
+
+		TEST_METHOD(UniformRowsRejectInvalidColumnDefinitions)
+		{
+			Assert::ExpectException<Error::RuntimeError>([]
+				{
+					UniformRowLayout{ nullptr, Win32::RECT{} }
+						.Columns(0, { GridTrack::Star(0) });
+				});
+			Assert::ExpectException<Error::RuntimeError>([]
+				{
+					UniformRowLayout{ nullptr, Win32::RECT{} }
+						.Columns(1, { GridTrack::Star() });
+				});
+		}
 	};
 }

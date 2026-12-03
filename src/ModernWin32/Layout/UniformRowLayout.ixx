@@ -13,6 +13,7 @@ export namespace WindowLayout
 	// UniformRowLayout{ referenceHwnd, Bounds::Client }
 	//     .Rows({ GridTrack::Dip(40), GridTrack::Dip(40) })
 	//     .Columns({ 4, 3 })
+	//     .Columns(0, { GridTrack::Star(9), GridTrack::Star(1) })
 	//     .RowGapDip(8).ColumnGapDip(8)
 	//     .Add(firstHwnd, 0, 0).Add(secondHwnd, 1, 0).Apply();
 	// Handles are borrowed, and the reference need not be a control's parent.
@@ -46,6 +47,7 @@ export namespace WindowLayout
 				m_rowGaps.clear();
 			m_rows = count;
 			m_columnsPerRow.assign(static_cast<std::size_t>(count), 1);
+			m_columnDefinitions.assign(static_cast<std::size_t>(count), {});
 			m_columnGapDefinitions.assign(static_cast<std::size_t>(count), {});
 			m_rowDefinitions.clear();
 			return *this;
@@ -63,6 +65,7 @@ export namespace WindowLayout
 				m_rowGaps.clear();
 			m_rows = static_cast<std::int32_t>(rows.size());
 			m_columnsPerRow.assign(rows.size(), 1);
+			m_columnDefinitions.assign(rows.size(), {});
 			m_columnGapDefinitions.assign(rows.size(), {});
 			m_rowDefinitions.assign(rows);
 			return *this;
@@ -74,6 +77,7 @@ export namespace WindowLayout
 			if (count <= 0)
 				throw Error::RuntimeError{ "Uniform row column count must be positive" };
 			m_columnsPerRow.assign(static_cast<std::size_t>(m_rows), count);
+			m_columnDefinitions.assign(static_cast<std::size_t>(m_rows), {});
 			m_columnGapDefinitions.assign(static_cast<std::size_t>(m_rows), {});
 			return *this;
 		}
@@ -86,7 +90,24 @@ export namespace WindowLayout
 			if (std::ranges::any_of(columnsPerRow, [](std::int32_t count) { return count <= 0; }))
 				throw Error::RuntimeError{ "Uniform row column counts must be positive" };
 			m_columnsPerRow.assign(columnsPerRow);
+			m_columnDefinitions.assign(static_cast<std::size_t>(m_rows), {});
 			m_columnGapDefinitions.assign(static_cast<std::size_t>(m_rows), {});
+			return *this;
+		}
+
+		// Sets the selected row's column definitions. Star weights divide its available width proportionally.
+		auto Columns(std::int32_t row, std::initializer_list<GridTrack> columns) -> UniformRowLayout&
+		{
+			ValidateRow(row);
+			if (columns.size() == 0)
+				throw Error::RuntimeError{ "Uniform row column definitions must not be empty" };
+			if (columns.size() > static_cast<std::size_t>(std::numeric_limits<std::int32_t>::max()))
+				throw Error::RuntimeError{ "Uniform row column count is too large" };
+			if (std::ranges::any_of(columns, [](GridTrack track) { return not IsValidTrack(track); }))
+				throw Error::RuntimeError{ "Invalid uniform row column definition" };
+			m_columnsPerRow[row] = static_cast<std::int32_t>(columns.size());
+			m_columnDefinitions[row].assign(columns);
+			m_columnGapDefinitions[row] = {};
 			return *this;
 		}
 
@@ -336,6 +357,8 @@ export namespace WindowLayout
 			}
 
 			auto preferredSizes = std::vector<Geometry::Size>{};
+			auto columnItems = std::vector<std::vector<Geometry::AxisItem>>(
+				static_cast<std::size_t>(m_rows));
 			auto rowItems = std::vector<Geometry::AxisItem>{};
 			preferredSizes.reserve(m_placements.size());
 			rowItems.reserve(m_placements.size());
@@ -348,6 +371,11 @@ export namespace WindowLayout
 					.Height = ClampSize(static_cast<std::int64_t>(current.bottom) - current.top)
 				};
 				preferredSizes.push_back(preferredSize);
+				columnItems[placement.Row].push_back({
+					.Start = placement.Column,
+					.Span = placement.ColumnSpan,
+					.PreferredSize = preferredSize.Width
+				});
 				rowItems.push_back({
 					.Start = placement.Row,
 					.Span = 1,
@@ -359,7 +387,13 @@ export namespace WindowLayout
 				static_cast<std::int64_t>(referenceRect.bottom) - referenceRect.top - padding.Top - padding.Bottom
 				- std::accumulate(rowGaps.begin(), rowGaps.end(), std::int64_t{}));
 			auto geometryDpi = 96u;
-			if (std::ranges::any_of(m_rowDefinitions,
+			if (std::ranges::any_of(m_columnDefinitions,
+					[](const std::vector<GridTrack>& columns)
+					{
+						return std::ranges::any_of(columns,
+							[](GridTrack track) { return track.Sizing == GridTrackSizing::Dip; });
+					})
+				or std::ranges::any_of(m_rowDefinitions,
 					[](GridTrack track) { return track.Sizing == GridTrackSizing::Dip; }))
 				geometryDpi = getDpi();
 			auto rowHeights = Geometry::CalculateTracks(
@@ -380,8 +414,23 @@ export namespace WindowLayout
 				static_cast<std::size_t>(m_rows));
 			for (auto row = std::int32_t{}; row < m_rows; ++row)
 			{
-				columnWidths[row] =
-					Geometry::CalculateUniformTracks(m_columnsPerRow[row], innerWidth, columnGaps[row]);
+				if (m_columnDefinitions[row].empty())
+					columnWidths[row] =
+						Geometry::CalculateUniformTracks(m_columnsPerRow[row], innerWidth, columnGaps[row]);
+				else
+				{
+					auto availableWidth = std::max<std::int64_t>(0,
+						innerWidth - std::accumulate(
+							columnGaps[row].begin(), columnGaps[row].end(), std::int64_t{}));
+					columnWidths[row] = Geometry::CalculateTracks(
+						m_columnDefinitions[row],
+						m_columnsPerRow[row],
+						false,
+						availableWidth,
+						columnGaps[row],
+						columnItems[row],
+						geometryDpi);
+				}
 				columnLefts[row] = Geometry::CalculateOffsets(columnWidths[row], columnGaps[row]);
 			}
 			for (auto placementIndex = std::size_t{}; placementIndex < m_placements.size(); ++placementIndex)
@@ -518,6 +567,7 @@ export namespace WindowLayout
 		LayoutRegion m_region;
 		std::int32_t m_rows = 1;
 		std::vector<std::int32_t> m_columnsPerRow{ 1 };
+		std::vector<std::vector<GridTrack>> m_columnDefinitions{ 1 };
 		Margins m_padding{};
 		bool m_paddingIsDip = false;
 		std::int32_t m_rowGap = 0;
