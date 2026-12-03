@@ -225,9 +225,9 @@ export namespace MultiControlSamples
 		};
 
 		// Declared here to fix a z-order issue with the group box below
-		StaticLabelControl m_descriptionLabel =
-			StaticLabelControl::CreateArgs{
-				.TitleOrText = L"Progress Bars display a bar representing progress in a task. They can be typical bars that fill, or indeterminate (marquee) bars that animate continuously. They can be set to an error or paused states, which changes their visual style. Note that Win32 also offers vertical progress bars (displayed to the right); these behave mostly the same, except for marquee mode, which fills the vertical bar instead of animating continuously.",
+		LinkLabelControl m_descriptionLabel =
+			LinkLabelControl::CreateArgs{
+				.TitleOrText = L"Progress Bars display a bar representing progress in a task. They can be typical bars that fill, or indeterminate (marquee) bars that animate continuously. They can be set to an error or paused states, which changes their visual style. Note that Win32 also offers vertical progress bars (displayed to the right); these behave mostly the same, except for marquee mode, which fills the vertical bar instead of animating continuously. <a href=\"https://learn.microsoft.com/en-us/windows/win32/controls/progress-bar-control-reference\">Read the official docs on Progress Bars.</a>",
 				.X = 25,
 				.Y = 25,
 				.Width = 300,

@@ -76,6 +76,9 @@ export namespace Win32
 		::POINT,
 		::MENUINFO,
 		::MENUITEMINFOW,
+		::NMLINK,
+		::ShellExecuteW,
+		::ShellExecuteExW,
 		::SetMenuItemInfoW,
 		::SetMenuInfo,
 		::DestroyMenu,
@@ -225,7 +228,8 @@ export namespace Win32
 		enum
 		{
 			Show = SW_SHOW,
-			Hide = SW_HIDE
+			Hide = SW_HIDE,
+			ShowNormal = SW_SHOWNORMAL,
 		};
 	}
 
@@ -235,6 +239,14 @@ export namespace Win32
 		{
 			NoZOrder = SWP_NOZORDER,
 			NoActivate = SWP_NOACTIVATE
+		};
+	}
+
+	namespace NotificationCodes
+	{
+		enum
+		{
+			Clicked = NM_CLICK
 		};
 	}
 
