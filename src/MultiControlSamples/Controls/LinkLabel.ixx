@@ -45,8 +45,10 @@ export namespace  MultiControlSamples
 					// SysLink updates its normal and underlined fonts but may not repaint them.
 					// This can cause visual corruption and garbled text when moving the window
 					// between different monitors.
-					if (lParam)
+					if (auto redrawImmediately = lParam == Win32::True; redrawImmediately)
+					{
 						Win32::InvalidateRect(hwnd, nullptr, true);
+					}
 					return result;
 				}
 

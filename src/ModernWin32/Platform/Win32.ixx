@@ -134,6 +134,9 @@ export namespace Win32
 		::DispatchMessageW
 		;
 
+	constexpr auto True = TRUE;
+	constexpr auto False = FALSE;
+
 	namespace HbmMenu
 	{
 		constexpr auto PopupClose = Constant<HBMMENU_POPUP_CLOSE>{};
