@@ -16,12 +16,14 @@ also offers vertical progress bars (displayed to the right); \
 these behave mostly the same, except for marquee mode, which \
 fills the vertical bar instead of animating continuously. \
 <a href=\"https://learn.microsoft.com/en-us/windows/win32/controls/progress-bar-control-reference\">\
+\r\n\
+\r\n\
 Read the official docs on Progress Bars.</a>\
 \r\n\
 \r\n\
 Reference source code files:\r\n\
-* <a href=\"https://github.com/yottaawesome/modern-cpp-and-win32-ui/blob/main/src/MultiControlSamples/Controls/ControlWindow.ixx\">ControlWindow.ixx</a>: the policy derived type.\r\n\
-* <a href=\"https://github.com/yottaawesome/modern-cpp-and-win32-ui/blob/main/src/MultiControlSamples/Controls/ProgressBarControl.ixx\">ProgressBarControl.ixx</a>: the main progress bar control implementation."
+\u2022 <a href=\"https://github.com/yottaawesome/modern-cpp-and-win32-ui/blob/main/src/MultiControlSamples/Controls/ControlWindow.ixx\">ControlWindow.ixx</a>: the policy derived type.\r\n\
+\u2022 <a href=\"https://github.com/yottaawesome/modern-cpp-and-win32-ui/blob/main/src/MultiControlSamples/Controls/ProgressBarControl.ixx\">ProgressBarControl.ixx</a>: the main progress bar control implementation."
 	};
 }
 
