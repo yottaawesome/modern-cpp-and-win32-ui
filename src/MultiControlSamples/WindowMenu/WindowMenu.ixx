@@ -5,25 +5,29 @@ import ModernWin32;
 
 export namespace MultiControlSamples
 {
+	[[nodiscard]]
+	auto NextMenuId() noexcept -> unsigned
+	{
+		static auto nextId = 0u;
+		return nextId++;
+	}
+
 	struct Item
 	{
 		std::wstring Text;
-		unsigned Id = 0;
+		unsigned Id = NextMenuId();
 		std::move_only_function<auto(unsigned)->void> Callback;
 	};
 
 	class MenuBuilder
 	{
 	public:
-		//
-		// MenuBuilder2::PopupMenuBuilder2
 		class PopupMenuBuilder
 		{
 		public:
-			auto AppendItem(this auto&& self, Item&& item) -> PopupMenuBuilder
+			auto AppendItem(this auto&& self, const Item& item) -> PopupMenuBuilder
 			{
 				Win32::AppendMenuW(self.m_hMenu, Win32::MenuFlags::String, item.Id, item.Text.data());
-				self.m_items.push_back(std::move(item));
 				return self;
 			}
 

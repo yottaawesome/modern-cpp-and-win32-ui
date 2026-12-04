@@ -58,6 +58,7 @@ export namespace MultiControlSamples
 	public:
 		constexpr auto SetCallbacks(this auto&& self, TopLevelWindowCallbacks callbacks) noexcept -> decltype(self)
 		{
+
 			self.m_callbacks = std::move(callbacks);
 			return self;
 		}
@@ -78,11 +79,7 @@ export namespace MultiControlSamples
 				[](Win32::HWND child, Win32::LPARAM fontValue) -> Win32::BOOL
 				{
 					Win32::SendMessageW(
-						child,
-						Win32::WindowMessages::SetFont,
-						static_cast<Win32::WPARAM>(fontValue),
-						true
-					);
+						child, Win32::WindowMessages::SetFont, static_cast<Win32::WPARAM>(fontValue), true);
 					return true;
 				},
 				reinterpret_cast<Win32::LPARAM>(font)

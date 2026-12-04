@@ -14,13 +14,6 @@ import :WindowMenu;
 
 export namespace MultiControlSamples
 {
-	[[nodiscard]]
-	auto NextMenuId() noexcept -> unsigned
-	{
-		static auto nextId = 1u;
-		return nextId++;
-	}
-
 	class MainApp
 	{
 	public:
@@ -31,26 +24,6 @@ export namespace MultiControlSamples
 	public:
 		auto Run() -> int
 		{
-			[this] -> void
-			{
-				auto menu = MenuBuilder{ m_mainWindow.GetHwnd() };
-				menu.CreatePopupMenu(L"&File")
-					.AppendString(m_menuItems.at(0).Id, m_menuItems.at(0).Text)
-					.AppendString(m_menuItems.at(1).Id, m_menuItems.at(1).Text)
-					.SetExitIconOnItem(m_menuItems.at(1).Id)
-					;
-				menu.CreatePopupMenu(L"&Samples")
-					.AppendString(m_menuItems.at(2).Id, m_menuItems.at(2).Text)
-					.AppendString(m_menuItems.at(3).Id, m_menuItems.at(3).Text)
-					.AppendString(m_menuItems.at(4).Id, m_menuItems.at(4).Text)
-					;
-				menu.CreatePopupMenu(L"&Help")
-					.AppendString(m_menuItems.at(5).Id, m_menuItems.at(5).Text)
-					.AppendString(m_menuItems.at(6).Id, m_menuItems.at(6).Text)
-					;
-				menu.Finish();
-			}();
-
 			auto msg = Win32::MSG{};
 			while (auto result = Win32::GetMessageW(&msg, nullptr, 0, 0))
 			{
@@ -67,6 +40,38 @@ export namespace MultiControlSamples
 	private:
 		inline static auto CommonControlsInitialized = [] -> bool { return Win32::InitCommonControls(), true; }();
 
+		using MainWindow = CustomWindow<TopLevelWindow>;
+		MainWindow m_mainWindow =
+			MainWindow::CreateArgs{
+				.Title = L"Modern C++ and Win32 Controls",
+				.X = Win32::CreateWindowConstants::UseDefault,
+				.Y = Win32::CreateWindowConstants::UseDefault,
+				.Width = 1000,
+				.Height = 1000,
+				.Callbacks{
+					.OnMaximized =
+						[this](unsigned width, unsigned height)
+						{
+							m_allPanels.OnResized(width, height);
+						},
+					.OnRestoreOrResizing =
+						[this](unsigned width, unsigned height)
+						{
+							m_allPanels.OnResized(width, height);
+						},
+					.OnDpiChanged =
+						[this](Win32::RECT suggested, unsigned dpi)
+						{
+							m_allPanels.OnDpiChanged(suggested, dpi);
+						},
+					.OnMenuCommand = 
+						[this](unsigned commandId)
+						{
+							m_menuItems.at(commandId).Callback(commandId);
+						}
+				}
+			};
+
 		// We can't use an initializer list unfortunately, as they are const, which conflicts
 		// with std::move_only_function.
 		std::vector<Item> m_menuItems =
@@ -74,8 +79,8 @@ export namespace MultiControlSamples
 			{
 				auto items = std::vector<Item>{};
 				items.emplace_back(
-					L"&Return to Samples Index", 
-					NextMenuId(), 
+					L"&Return to Samples Index",
+					NextMenuId(),
 					[this](unsigned id) { m_allPanels.BackToIntroPanel(); });
 				items.emplace_back(L"&Exit", NextMenuId(), [](unsigned id) { Win32::PostQuitMessage(0); });
 				items.emplace_back(L"&Index", NextMenuId(), [this](unsigned id) { m_allPanels.BackToIntroPanel(); });
@@ -122,47 +127,26 @@ export namespace MultiControlSamples
 							L"About",
 							Win32::MessageBoxFlags::Ok | Win32::MessageBoxFlags::IconInformation);
 					});
+
+				auto menu = MenuBuilder{ m_mainWindow.GetHwnd() };
+				menu.CreatePopupMenu(L"&File")
+					.AppendItem(m_menuItems.at(0))
+					.AppendItem(m_menuItems.at(1))
+					.SetExitIconOnItem(m_menuItems.at(1).Id)
+					;
+				menu.CreatePopupMenu(L"&Samples")
+					.AppendItem(m_menuItems.at(2))
+					.AppendItem(m_menuItems.at(3))
+					.AppendItem(m_menuItems.at(4))
+					;
+				menu.CreatePopupMenu(L"&Help")
+					.AppendItem(m_menuItems.at(5))
+					.AppendItem(m_menuItems.at(6))
+					;
+				menu.Finish();
+
 				return items;
 			}();
-
-		using MainWindow = CustomWindow<TopLevelWindow>;
-		MainWindow m_mainWindow =
-			MainWindow::CreateArgs{
-				.Title = L"Modern C++ and Win32 Controls",
-				.X = Win32::CreateWindowConstants::UseDefault,
-				.Y = Win32::CreateWindowConstants::UseDefault,
-				.Width = 1000,
-				.Height = 1000,
-				.Callbacks{
-					.OnMaximized =
-						[this](unsigned width, unsigned height)
-						{
-							m_allPanels.OnResized(width, height);
-						},
-					.OnRestoreOrResizing =
-						[this](unsigned width, unsigned height)
-						{
-							m_allPanels.OnResized(width, height);
-						},
-					.OnDpiChanged =
-						[this](Win32::RECT suggested, unsigned dpi)
-						{
-							m_allPanels.OnDpiChanged(suggested, dpi);
-						},
-					.OnMenuCommand = 
-						[this](unsigned commandId)
-						{
-							for (auto&& item : m_menuItems)
-							{
-								if (item.Id == commandId)
-								{
-									item.Callback(commandId);
-									break;
-								}
-							}
-						}
-				}
-			};
 
 		AllPanels m_allPanels{ 
 			m_mainWindow.GetHwnd(), 
