@@ -67,6 +67,8 @@ export namespace MultiControlSamples
 	private:
 		inline static auto CommonControlsInitialized = [] -> bool { return Win32::InitCommonControls(), true; }();
 
+		// We can't use an initializer list unfortunately, as they are const, which conflicts
+		// with std::move_only_function.
 		std::vector<Item> m_menuItems =
 			[this] -> std::vector<Item>
 			{
