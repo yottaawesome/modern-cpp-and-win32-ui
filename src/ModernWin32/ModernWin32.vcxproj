@@ -123,6 +123,7 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Concepts\Concepts.ixx" />
     <ClCompile Include="Error\Error.ixx" />
     <ClCompile Include="Dpi\Dpi.ixx" />
     <ClCompile Include="Layout\BasicLayout.ixx" />

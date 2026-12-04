@@ -1,8 +1,8 @@
-export module ModernWin32.Layout:BasicLayout;
+export module ModernWin32:Layout.BasicLayout;
 import std;
 import Win32;
-import ModernWin32.Error;
-import :Common;
+import :Error;
+import :Layout.Common;
 
 export namespace WindowLayout
 {

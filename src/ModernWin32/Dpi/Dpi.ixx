@@ -1,4 +1,4 @@
-export module ModernWin32.Dpi;
+export module ModernWin32:Dpi;
 import std;
 import Win32;
 

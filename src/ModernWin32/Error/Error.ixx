@@ -1,4 +1,4 @@
-export module ModernWin32.Error;
+export module ModernWin32:Error;
 import std;
 import Win32;
 

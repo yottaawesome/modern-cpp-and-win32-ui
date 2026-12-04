@@ -1,6 +1,6 @@
-export module ModernWin32.Layout:Types;
+export module ModernWin32:Layout.Types;
 import std;
-import :Common;
+import :Layout.Common;
 
 export namespace WindowLayout
 {

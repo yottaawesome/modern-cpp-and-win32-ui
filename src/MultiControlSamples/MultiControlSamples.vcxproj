@@ -159,7 +159,6 @@
     <ClCompile Include="App\MainApp.ixx" />
     <ClCompile Include="App\PanelId.ixx" />
     <ClCompile Include="App\ProgressBarPanel.ixx" />
-    <ClCompile Include="Concepts\Concepts.ixx" />
     <ClCompile Include="Controls\ButtonControl.ixx" />
     <ClCompile Include="Controls\Controls.ixx" />
     <ClCompile Include="Controls\ControlWindow.ixx" />
