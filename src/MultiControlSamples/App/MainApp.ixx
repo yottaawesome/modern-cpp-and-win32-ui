@@ -14,6 +14,13 @@ import :WindowMenu;
 
 export namespace MultiControlSamples
 {
+	[[nodiscard]]
+	auto NextMenuId() noexcept -> unsigned
+	{
+		static auto nextId = 1u;
+		return nextId++;
+	}
+
 	class MainApp
 	{
 	public:
@@ -28,17 +35,18 @@ export namespace MultiControlSamples
 			{
 				auto menu = MenuBuilder{ m_mainWindow.GetHwnd() };
 				menu.CreatePopupMenu(L"&File")
-					.AppendString(1, L"&Return to Samples Index")
-					.AppendString(2, L"&Exit")
-					.SetExitIconOnItem(2)
+					.AppendString(m_menuItems.at(0).Id, m_menuItems.at(0).Text)
+					.AppendString(m_menuItems.at(1).Id, m_menuItems.at(1).Text)
+					.SetExitIconOnItem(m_menuItems.at(1).Id)
 					;
 				menu.CreatePopupMenu(L"&Samples")
-					.AppendString(3, L"&Index")
-					.AppendString(4, L"&Progress Bar")
-					.AppendString(5, L"&Track Bar")
+					.AppendString(m_menuItems.at(2).Id, m_menuItems.at(2).Text)
+					.AppendString(m_menuItems.at(3).Id, m_menuItems.at(3).Text)
+					.AppendString(m_menuItems.at(4).Id, m_menuItems.at(4).Text)
 					;
 				menu.CreatePopupMenu(L"&Help")
-					.AppendString(6, L"&About")
+					.AppendString(m_menuItems.at(5).Id, m_menuItems.at(5).Text)
+					.AppendString(m_menuItems.at(6).Id, m_menuItems.at(6).Text)
 					;
 				menu.Finish();
 			}();
@@ -58,6 +66,62 @@ export namespace MultiControlSamples
 
 	private:
 		inline static auto CommonControlsInitialized = [] -> bool { return Win32::InitCommonControls(), true; }();
+
+		std::vector<Item> m_menuItems =
+			[this] -> std::vector<Item>
+			{
+				auto items = std::vector<Item>{};
+				items.emplace_back(
+					L"&Return to Samples Index", 
+					NextMenuId(), 
+					[this](unsigned id) { m_allPanels.BackToIntroPanel(); });
+				items.emplace_back(L"&Exit", NextMenuId(), [](unsigned id) { Win32::PostQuitMessage(0); });
+				items.emplace_back(L"&Index", NextMenuId(), [this](unsigned id) { m_allPanels.BackToIntroPanel(); });
+				items.emplace_back(
+					L"&Progress Bar",
+					NextMenuId(),
+					[this](unsigned id) { m_allPanels.SwitchToPanel<ProgressBarPanel>(m_mainWindow.GetHwnd()); }
+				);
+				items.emplace_back(
+					L"&Track Bar",
+					NextMenuId(),
+					[this](unsigned id)
+					{
+						Win32::MessageBoxW(
+							m_mainWindow.GetHwnd(),
+							L"This sample is not yet implemented! Check back later.",
+							L"Sorry!",
+							Win32::MessageBoxFlags::Ok | Win32::MessageBoxFlags::IconExclamation);
+					});
+				items.emplace_back(
+					L"&Help",
+					NextMenuId(),
+					[](unsigned id)
+					{
+						Win32::MessageBoxW(
+							nullptr,
+							L"Not implemented yet!",
+							L"Help",
+							Win32::MessageBoxFlags::Ok | Win32::MessageBoxFlags::IconInformation);
+					}
+				);
+				items.emplace_back(
+					L"&About",
+					NextMenuId(),
+					[this](unsigned id)
+					{
+						Win32::MessageBoxW(
+							m_mainWindow.GetHwnd(),
+							L"Modern C++ and Win32 Controls\n\n"
+							L"Copyright (c) 2026 by Vasilios Magriplis\n"
+							L"All rights reserved.\n\n"
+							L"This software is provided 'as-is', without any express or implied warranty. "
+							L"In no event will the authors be held liable for any damages arising from the use of this software.",
+							L"About",
+							Win32::MessageBoxFlags::Ok | Win32::MessageBoxFlags::IconInformation);
+					});
+				return items;
+			}();
 
 		using MainWindow = CustomWindow<TopLevelWindow>;
 		MainWindow m_mainWindow =
@@ -86,39 +150,11 @@ export namespace MultiControlSamples
 					.OnMenuCommand = 
 						[this](unsigned commandId)
 						{
-							switch (commandId)
+							for (auto&& item : m_menuItems)
 							{
-								case 1: // Samples Index
+								if (item.Id == commandId)
 								{
-									m_allPanels.BackToIntroPanel();
-									break;
-								}
-
-								case 2: // Exit
-								{
-									Win32::PostQuitMessage(0);
-									break;
-								}
-
-								case 3: // Samples Index
-								{
-									m_allPanels.BackToIntroPanel();
-									break;
-								}
-
-								case 4: // Progress Bar
-								{
-									m_allPanels.SwitchToPanel<ProgressBarPanel>(m_mainWindow.GetHwnd());
-									break;
-								}
-
-								case 5: // Track Bar
-								{
-									Win32::MessageBoxW(
-										m_mainWindow.GetHwnd(),
-										L"This sample is not yet implemented! Check back later.",
-										L"Sorry!",
-										Win32::MessageBoxFlags::Ok | Win32::MessageBoxFlags::IconExclamation);
+									item.Callback(commandId);
 									break;
 								}
 							}

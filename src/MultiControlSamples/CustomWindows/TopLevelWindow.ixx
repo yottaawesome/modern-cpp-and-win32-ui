@@ -5,6 +5,7 @@ import ModernWin32;
 import :CustomWindow;
 import :Font;
 import :Raii;
+import :WindowMenu;
 
 export namespace MultiControlSamples
 {

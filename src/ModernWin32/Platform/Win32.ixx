@@ -187,7 +187,9 @@ export namespace Win32
 			ByCommand = MF_BYCOMMAND,
 			String = MF_STRING,
 			Separator = MF_SEPARATOR,
-			Popup = MF_POPUP
+			Popup = MF_POPUP,
+			Checked = MF_CHECKED,
+			Unchecked = MF_UNCHECKED,
 		};
 	}
 

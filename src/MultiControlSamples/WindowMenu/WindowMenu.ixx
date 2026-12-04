@@ -5,6 +5,13 @@ import ModernWin32;
 
 export namespace MultiControlSamples
 {
+	struct Item
+	{
+		std::wstring Text;
+		unsigned Id = 0;
+		std::move_only_function<auto(unsigned)->void> Callback;
+	};
+
 	class MenuBuilder
 	{
 	public:
@@ -13,6 +20,13 @@ export namespace MultiControlSamples
 		class PopupMenuBuilder
 		{
 		public:
+			auto AppendItem(this auto&& self, Item&& item) -> PopupMenuBuilder
+			{
+				Win32::AppendMenuW(self.m_hMenu, Win32::MenuFlags::String, item.Id, item.Text.data());
+				self.m_items.push_back(std::move(item));
+				return self;
+			}
+
 			auto AppendString(this auto&& self, unsigned id, const std::wstring& text) -> decltype(self)
 			{
 				Win32::AppendMenuW(self.m_hMenu, Win32::MenuFlags::String, id, text.data());
