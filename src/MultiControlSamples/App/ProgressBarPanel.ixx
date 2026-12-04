@@ -7,23 +7,17 @@ import :Controls;
 
 namespace MultiControlSamples
 {
-	constexpr auto ProgressBarDescription = std::wstring_view{ L"\
-Progress Bars display a bar representing progress in a task. \
-They can be typical bars that fill, or indeterminate (marquee) \
-bars that animate continuously. They can be set to an error or \
-paused states, which changes their visual style. Note that Win32 \
-also offers vertical progress bars (displayed to the right); \
-these behave mostly the same, except for marquee mode, which \
-fills the vertical bar instead of animating continuously. \
-<a href=\"https://learn.microsoft.com/en-us/windows/win32/controls/progress-bar-control-reference\">\
-\r\n\
-\r\n\
-Read the official docs on Progress Bars.</a>\
-\r\n\
-\r\n\
-Reference source code files:\r\n\
-\u2022 <a href=\"https://github.com/yottaawesome/modern-cpp-and-win32-ui/blob/main/src/MultiControlSamples/Controls/ControlWindow.ixx\">ControlWindow.ixx</a>: the policy derived type.\r\n\
-\u2022 <a href=\"https://github.com/yottaawesome/modern-cpp-and-win32-ui/blob/main/src/MultiControlSamples/Controls/ProgressBarControl.ixx\">ProgressBarControl.ixx</a>: the main progress bar control implementation."
+	// Proper rendering of the bullet characters requires the source file to be saved with UTF-8+BOM,
+	// or have the /utf-8 addititional compiler option set. Otherwise, the bullet characters will 
+	// render as garbage text.
+	constexpr auto ProgressBarDescription = std::wstring_view{ 
+LR"(Progress Bars display a bar representing progress in a task. They can be typical bars that fill, or indeterminate (marquee)bars that animate continuously. They can be set to an error or paused states, which changes their visual style. Note that Win32 also offers vertical progress bars (displayed to the right); these behave mostly the same, except for marquee mode, which fills the vertical bar instead of animating continuously.
+
+<a href="https://learn.microsoft.com/en-us/windows/win32/controls/progress-bar-control-reference">Read the official docs on Progress Bars.</a>
+
+Reference source code files:
+• <a href="https://github.com/yottaawesome/modern-cpp-and-win32-ui/blob/main/src/MultiControlSamples/Controls/ControlWindow.ixx">ControlWindow.ixx</a>: the policy derived type.
+• <a href="https://github.com/yottaawesome/modern-cpp-and-win32-ui/blob/main/src/MultiControlSamples/Controls/ProgressBarControl.ixx">ProgressBarControl.ixx</a>: the main progress bar control implementation.)"
 	};
 }
 
