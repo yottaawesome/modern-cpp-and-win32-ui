@@ -30,14 +30,16 @@ export namespace MultiControlSamples
 				menu.CreatePopupMenu(L"&File")
 					.AppendString(1, L"&Return to Samples Index")
 					.AppendString(2, L"&Exit")
-					.SetExitIconOnItem(2);
+					.SetExitIconOnItem(2)
+					;
 				menu.CreatePopupMenu(L"&Samples")
 					.AppendString(3, L"&Index")
 					.AppendString(4, L"&Progress Bar")
 					.AppendString(5, L"&Track Bar")
 					;
 				menu.CreatePopupMenu(L"&Help")
-					.AppendString(6, L"&About");
+					.AppendString(6, L"&About")
+					;
 				menu.Finish();
 			}();
 
