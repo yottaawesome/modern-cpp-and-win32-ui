@@ -427,6 +427,7 @@ export namespace Win32
 			DpiChangedBeforeParent = WM_DPICHANGED_BEFOREPARENT,
 			DpiChangedAfterParent = WM_DPICHANGED_AFTERPARENT,
 			EraseBackground = WM_ERASEBKGND,
+			ContextMenu = WM_CONTEXTMENU,
 
 			UnhandledException = WM_APP + 1,
 			ReflectedCommand,

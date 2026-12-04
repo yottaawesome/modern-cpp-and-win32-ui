@@ -1,7 +1,6 @@
 export module MultiControlSamples;
 export import ModernWin32;
 export import :App;
-export import :Concepts;
 export import :Controls;
 export import :CustomWindow;
 export import :Font;

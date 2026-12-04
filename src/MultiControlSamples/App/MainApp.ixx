@@ -1,13 +1,13 @@
 export module MultiControlSamples:App.MainApp;
 import std;
 import Win32;
+import ModernWin32;
 import stdx;
 import :App.AllPanels;
 import :CustomWindow;
 import :TopLevelWindow;
 import :Controls;
 import :Panel;
-import ModernWin32.Error;
 import :Font;
 import :Util;
 import :WindowMenu;

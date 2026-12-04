@@ -1,7 +1,7 @@
 export module MultiControlSamples:TopLevelWindow;
 import std;
 import Win32;
-import ModernWin32.Error;
+import ModernWin32;
 import :CustomWindow;
 import :Font;
 import :Raii;
@@ -141,6 +141,11 @@ export namespace MultiControlSamples
 					{
 						self.m_callbacks.OnMenuCommand(static_cast<unsigned>(wParam));
 					}
+					return Win32::DefWindowProcW(hwnd, msg, wParam, lParam);
+				}
+
+				case Win32::WindowMessages::ContextMenu:
+				{
 					return Win32::DefWindowProcW(hwnd, msg, wParam, lParam);
 				}
 

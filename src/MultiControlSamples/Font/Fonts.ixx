@@ -1,7 +1,7 @@
 export module MultiControlSamples:Font.Fonts;
 import std;
 import Win32;
-import ModernWin32.Error;
+import ModernWin32;
 import :Font.FontFactory;
 
 export namespace MultiControlSamples

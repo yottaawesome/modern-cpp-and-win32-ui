@@ -2,9 +2,7 @@
 
 import std;
 import Win32;
-import ModernWin32.Dpi;
-import ModernWin32.Error;
-import ModernWin32.Layout;
+import ModernWin32;
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 using namespace WindowLayout;
