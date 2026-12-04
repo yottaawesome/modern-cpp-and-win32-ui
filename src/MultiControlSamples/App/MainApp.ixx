@@ -67,85 +67,82 @@ export namespace MultiControlSamples
 					.OnMenuCommand = 
 						[this](unsigned commandId)
 						{
-							m_menuItems.at(commandId).Callback(commandId);
+							m_menu.Invoke(commandId);
 						}
 				}
 			};
 
-		// We can't use an initializer list unfortunately, as they are const, which conflicts
-		// with std::move_only_function.
-		std::vector<Item> m_menuItems =
-			[this] -> std::vector<Item>
+		Menu m_menu =
+			[this] -> Menu
 			{
-				auto items = std::vector<Item>{};
-				items.emplace_back(
-					L"&Return to Samples Index",
-					NextMenuId(),
-					[this](unsigned id) { m_allPanels.BackToIntroPanel(); });
-				items.emplace_back(L"&Exit", NextMenuId(), [](unsigned id) { Win32::PostQuitMessage(0); });
-				items.emplace_back(L"&Index", NextMenuId(), [this](unsigned id) { m_allPanels.BackToIntroPanel(); });
-				items.emplace_back(
-					L"&Progress Bar",
-					NextMenuId(),
-					[this](unsigned id) { m_allPanels.SwitchToPanel<ProgressBarPanel>(m_mainWindow.GetHwnd()); }
-				);
-				items.emplace_back(
-					L"&Track Bar",
-					NextMenuId(),
-					[this](unsigned id)
-					{
-						Win32::MessageBoxW(
-							m_mainWindow.GetHwnd(),
-							L"This sample is not yet implemented! Check back later.",
-							L"Sorry!",
-							Win32::MessageBoxFlags::Ok | Win32::MessageBoxFlags::IconExclamation);
-					});
-				items.emplace_back(
-					L"&Help",
-					NextMenuId(),
-					[](unsigned id)
-					{
-						Win32::MessageBoxW(
-							nullptr,
-							L"Not implemented yet!",
-							L"Help",
-							Win32::MessageBoxFlags::Ok | Win32::MessageBoxFlags::IconInformation);
-					}
-				);
-				items.emplace_back(
-					L"&About",
-					NextMenuId(),
-					[this](unsigned id)
-					{
-						Win32::MessageBoxW(
-							m_mainWindow.GetHwnd(),
-							L"Modern C++ and Win32 Controls\n\n"
-							L"Copyright (c) 2026 by Vasilios Magriplis\n"
-							L"All rights reserved.\n\n"
-							L"This software is provided 'as-is', without any express or implied warranty. "
-							L"In no event will the authors be held liable for any damages arising from the use of this software.",
-							L"About",
-							Win32::MessageBoxFlags::Ok | Win32::MessageBoxFlags::IconInformation);
-					});
-
 				auto menu = MenuBuilder{ m_mainWindow.GetHwnd() };
-				menu.CreatePopupMenu(L"&File")
-					.AppendItem(m_menuItems.at(0))
-					.AppendItem(m_menuItems.at(1))
-					.SetExitIconOnItem(m_menuItems.at(1).Id)
-					;
-				menu.CreatePopupMenu(L"&Samples")
-					.AppendItem(m_menuItems.at(2))
-					.AppendItem(m_menuItems.at(3))
-					.AppendItem(m_menuItems.at(4))
-					;
-				menu.CreatePopupMenu(L"&Help")
-					.AppendItem(m_menuItems.at(5))
-					.AppendItem(m_menuItems.at(6))
-					;
-				menu.Finish();
+				menu.Popup(
+					L"&File",
+					[this](MenuBuilder::PopupMenuBuilder& file)
+					{
+						file.Item(
+							L"&Return to Samples Index",
+							[this] { m_allPanels.BackToIntroPanel(); });
+						file.Item(
+							L"&Exit",
+							[] { Win32::PostQuitMessage(0); },
+							{ .Bitmap = Win32::HbmMenu::PopupClose });
+					});
+				menu.Popup(
+					L"&Samples",
+					[this](MenuBuilder::PopupMenuBuilder& samples)
+					{
+						samples.Item(
+							L"&Index",
+							[this] { m_allPanels.BackToIntroPanel(); });
+						samples.Item(
+							L"&Progress Bar",
+							[this]
+							{
+								m_allPanels.SwitchToPanel<ProgressBarPanel>(m_mainWindow.GetHwnd());
+							});
+						samples.Item(
+							L"&Track Bar",
+							[this]
+							{
+								Win32::MessageBoxW(
+									m_mainWindow.GetHwnd(),
+									L"This sample is not yet implemented! Check back later.",
+									L"Sorry!",
+									Win32::MessageBoxFlags::Ok | Win32::MessageBoxFlags::IconExclamation);
+							});
+					});
+				menu.Popup(
+					L"&Help",
+					[this](MenuBuilder::PopupMenuBuilder& help)
+					{
+						help.Item(
+							L"&Help",
+							[]
+							{
+								Win32::MessageBoxW(
+									nullptr,
+									L"Not implemented yet!",
+									L"Help",
+									Win32::MessageBoxFlags::Ok | Win32::MessageBoxFlags::IconInformation);
+							});
+						help.Item(
+							L"&About",
+							[this]
+							{
+								Win32::MessageBoxW(
+									m_mainWindow.GetHwnd(),
+									L"Modern C++ and Win32 Controls\n\n"
+									L"Copyright (c) 2026 by Vasilios Magriplis\n"
+									L"All rights reserved.\n\n"
+									L"This software is provided 'as-is', without any express or implied warranty. "
+									L"In no event will the authors be held liable for any damages arising from the use of this software.",
+									L"About",
+									Win32::MessageBoxFlags::Ok | Win32::MessageBoxFlags::IconInformation);
+							});
+					});
 
-				return items;
+				return menu.Finish();
 			}();
 
 		AllPanels m_allPanels{ 

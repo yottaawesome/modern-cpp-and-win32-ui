@@ -5,18 +5,42 @@ import ModernWin32;
 
 export namespace MultiControlSamples
 {
-	[[nodiscard]]
-	auto NextMenuId() noexcept -> unsigned
-	{
-		static auto nextId = 0u;
-		return nextId++;
-	}
+	using MenuCallback = std::move_only_function<auto()->void>;
 
-	struct Item
+	struct MenuItemOptions
 	{
-		std::wstring Text;
-		unsigned Id = NextMenuId();
-		std::move_only_function<auto(unsigned)->void> Callback;
+		Win32::HBITMAP Bitmap = nullptr;
+	};
+
+	class Menu
+	{
+	public:
+		Menu() = default;
+		Menu(const Menu&) = delete;
+		Menu& operator=(const Menu&) = delete;
+		Menu(Menu&&) noexcept = default;
+		Menu& operator=(Menu&&) noexcept = default;
+
+		auto Invoke(unsigned commandId) -> void
+		{
+			if (commandId == 0 or commandId > m_callbacks.size())
+				throw Error::RuntimeError{ "Unknown menu command ID" };
+
+			auto& callback = m_callbacks.at(commandId - 1);
+			if (not callback)
+				throw Error::RuntimeError{ "No callback registered for menu command" };
+
+			callback();
+		}
+
+	private:
+		friend class MenuBuilder;
+
+		explicit Menu(std::vector<MenuCallback>&& callbacks) noexcept
+			: m_callbacks{ std::move(callbacks) }
+		{}
+
+		std::vector<MenuCallback> m_callbacks;
 	};
 
 	class MenuBuilder
@@ -25,52 +49,32 @@ export namespace MultiControlSamples
 		class PopupMenuBuilder
 		{
 		public:
-			auto AppendItem(this auto&& self, const Item& item) -> PopupMenuBuilder
+			auto Item(
+				this auto&& self,
+				std::wstring_view text,
+				MenuCallback callback,
+				MenuItemOptions options = {}) -> decltype(self)
 			{
-				Win32::AppendMenuW(self.m_hMenu, Win32::MenuFlags::String, item.Id, item.Text.data());
+				self.m_owner.AppendItem(self.m_hMenu, text, std::move(callback), options);
 				return self;
 			}
 
-			auto AppendString(this auto&& self, unsigned id, const std::wstring& text) -> decltype(self)
+			auto Separator(this auto&& self) -> decltype(self)
 			{
-				Win32::AppendMenuW(self.m_hMenu, Win32::MenuFlags::String, id, text.data());
-				return self;
-			}
-
-			auto AppendSeparator(this auto&& self) -> decltype(self)
-			{
-				Win32::AppendMenuW(self.m_hMenu, Win32::MenuFlags::Separator, 0, nullptr);
-				return self;
-			}
-
-			auto SetExitIconOnItem(this auto&& self, unsigned id) -> decltype(self)
-			{
-				auto info = Win32::MENUITEMINFOW{
-					.cbSize = sizeof(Win32::MENUITEMINFOW),
-					.fMask = Win32::MenuItemInfoMask::Bitmap,
-					.hbmpItem = Win32::HbmMenu::PopupClose
-				};
-				Win32::SetMenuItemInfoW(self.m_hMenu, id, false, &info);
+				if (not Win32::AppendMenuW(self.m_hMenu, Win32::MenuFlags::Separator, 0, nullptr))
+					throw Error::Win32Error{ Win32::GetLastError(), "Failed to append menu separator" };
 				return self;
 			}
 
 		private:
 			friend class MenuBuilder;
-			// Only the outer class can create instances of this class.
-			PopupMenuBuilder() = default;
 
-			[[nodiscard]]
-			auto GetHMenu() const noexcept -> Win32::HMENU
-			{
-				return m_hMenu;
-			}
+			PopupMenuBuilder(MenuBuilder& owner, Win32::HMENU menu) noexcept
+				: m_owner{ owner }, m_hMenu{ menu }
+			{}
 
-			Win32::HMENU m_hMenu = 
-				[] -> Win32::HMENU 
-				{
-					auto menu = Win32::CreatePopupMenu(); 
-					return menu ? menu : throw Error::Win32Error{ Win32::GetLastError(), "Failed to create popup menu" };
-				}();
+			MenuBuilder& m_owner;
+			Win32::HMENU m_hMenu = nullptr;
 		};
 
 	public:
@@ -87,22 +91,42 @@ export namespace MultiControlSamples
 				throw Error::RuntimeError{"Invalid owning window"};
 		}
 
-		[[nodiscard]]
-		auto CreatePopupMenu(const std::wstring& title) -> PopupMenuBuilder
+		MenuBuilder(const MenuBuilder&) = delete;
+		MenuBuilder& operator=(const MenuBuilder&) = delete;
+
+		auto Popup(
+			this auto&& self,
+			std::wstring_view title,
+			std::invocable<PopupMenuBuilder&> auto&& configure) -> decltype(self)
 		{
-			if (not m_hMenu)
+			if (not self.m_hMenu)
 				throw Error::RuntimeError{ "No hMenu is present. Have you called Finish() twice?" };
 
-			auto popupMenu = PopupMenuBuilder{ };
-			Win32::AppendMenuW(
-				m_hMenu,
+			auto popupTitle = std::wstring{ title };
+			auto popupMenu = Win32::CreatePopupMenu();
+			if (not popupMenu)
+				throw Error::Win32Error{ Win32::GetLastError(), "Failed to create popup menu" };
+
+			if (not Win32::AppendMenuW(
+				self.m_hMenu,
 				Win32::MenuFlags::Popup,
-				reinterpret_cast<Win32::UINT_PTR>(popupMenu.GetHMenu()),
-				title.data());
-			return popupMenu;
+				reinterpret_cast<Win32::UINT_PTR>(popupMenu),
+				popupTitle.data()))
+			{
+				auto error = Win32::GetLastError();
+				Win32::DestroyMenu(popupMenu);
+				throw Error::Win32Error{ error, "Failed to append popup menu" };
+			}
+
+			auto popupBuilder = PopupMenuBuilder{ self, popupMenu };
+			std::invoke(
+				std::forward<decltype(configure)>(configure),
+				popupBuilder);
+			return self;
 		}
 
-		auto Finish(this auto&& self) -> void
+		[[nodiscard]]
+		auto Finish(this auto&& self) -> Menu
 		{
 			if (not self.m_hMenu)
 				throw Error::RuntimeError{ "No hMenu is present. Have you called Finish() twice?" };
@@ -114,9 +138,40 @@ export namespace MultiControlSamples
 			// Once attached to a window, the menu is owned by the window
 			self.m_hMenu = nullptr;
 			self.m_owningWindow = nullptr;
+			return Menu{ std::move(self.m_callbacks) };
 		}
 
 	private:
+		auto AppendItem(
+			Win32::HMENU menu,
+			std::wstring_view text,
+			MenuCallback callback,
+			MenuItemOptions options) -> void
+		{
+			if (not callback)
+				throw Error::RuntimeError{ "Cannot append a menu item without a callback" };
+			if (m_callbacks.size() >= 0xffffu)
+				throw Error::RuntimeError{ "Too many menu commands" };
+
+			auto commandId = static_cast<unsigned>(m_callbacks.size() + 1);
+			auto itemText = std::wstring{ text };
+			if (not Win32::AppendMenuW(menu, Win32::MenuFlags::String, commandId, itemText.data()))
+				throw Error::Win32Error{ Win32::GetLastError(), "Failed to append menu item" };
+
+			if (options.Bitmap)
+			{
+				auto info = Win32::MENUITEMINFOW{
+					.cbSize = sizeof(Win32::MENUITEMINFOW),
+					.fMask = Win32::MenuItemInfoMask::Bitmap,
+					.hbmpItem = options.Bitmap
+				};
+				if (not Win32::SetMenuItemInfoW(menu, commandId, false, &info))
+					throw Error::Win32Error{ Win32::GetLastError(), "Failed to set menu item bitmap" };
+			}
+
+			m_callbacks.emplace_back(std::move(callback));
+		}
+
 		Win32::HWND m_owningWindow = nullptr;
 		Win32::HMENU m_hMenu =
 			[] -> Win32::HMENU
@@ -124,5 +179,6 @@ export namespace MultiControlSamples
 				auto menu = Win32::CreateMenu();
 				return menu ? menu : throw Error::Win32Error{ Win32::GetLastError(), "Failed to create menu" };
 			}();
+		std::vector<MenuCallback> m_callbacks;
 	};
 }

@@ -59,6 +59,7 @@ export namespace Win32
 		::CREATESTRUCTW,
 		::LONG_PTR,
 		::HICON,
+		::HBITMAP,
 		::HDC,
 		::LPSTR,
 		::HMENU,
