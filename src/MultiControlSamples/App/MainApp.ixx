@@ -12,6 +12,17 @@ import :Font;
 import :Util;
 import :WindowMenu;
 
+namespace MultiControlSamples
+{
+	constexpr auto AboutText = std::wstring_view{
+LR"(Modern C++ and Win32 Controls
+Copyright (c) 2026 by Vasilios Magriplis
+All rights reserved.
+This software is provided 'as-is', without any express or implied warranty.
+In no event will the authors be held liable for any damages arising from the use of this software.)"
+	};
+}
+
 export namespace MultiControlSamples
 {
 	class MainApp
@@ -80,27 +91,16 @@ export namespace MultiControlSamples
 					L"&File",
 					[this](MenuBuilder::PopupMenuBuilder& file)
 					{
-						file.Item(
-							L"&Return to Samples Index",
-							[this] { m_allPanels.BackToIntroPanel(); });
-						file.Item(
-							L"&Exit",
-							[] { Win32::PostQuitMessage(0); },
-							{ .Bitmap = Win32::HbmMenu::PopupClose });
+						file.Item(L"&Return to Samples Index", [this] { m_allPanels.BackToIntroPanel(); });
+						file.Item(L"&Exit", [] { Win32::PostQuitMessage(0); }, { .Bitmap = Win32::HbmMenu::PopupClose });
 					});
 				menu.Popup(
 					L"&Samples",
 					[this](MenuBuilder::PopupMenuBuilder& samples)
 					{
+						samples.Item(L"&Index", [this] { m_allPanels.BackToIntroPanel(); });
 						samples.Item(
-							L"&Index",
-							[this] { m_allPanels.BackToIntroPanel(); });
-						samples.Item(
-							L"&Progress Bar",
-							[this]
-							{
-								m_allPanels.SwitchToPanel<ProgressBarPanel>(m_mainWindow.GetHwnd());
-							});
+							L"&Progress Bar", [this] { m_allPanels.SwitchToPanel<ProgressBarPanel>(m_mainWindow.GetHwnd()); });
 						samples.Item(
 							L"&Track Bar",
 							[this]
@@ -132,11 +132,7 @@ export namespace MultiControlSamples
 							{
 								Win32::MessageBoxW(
 									m_mainWindow.GetHwnd(),
-									L"Modern C++ and Win32 Controls\n\n"
-									L"Copyright (c) 2026 by Vasilios Magriplis\n"
-									L"All rights reserved.\n\n"
-									L"This software is provided 'as-is', without any express or implied warranty. "
-									L"In no event will the authors be held liable for any damages arising from the use of this software.",
+									AboutText.data(),
 									L"About",
 									Win32::MessageBoxFlags::Ok | Win32::MessageBoxFlags::IconInformation);
 							});
@@ -145,12 +141,6 @@ export namespace MultiControlSamples
 				return menu.Finish();
 			}();
 
-		AllPanels m_allPanels{ 
-			m_mainWindow.GetHwnd(), 
-			[this] 
-			{ 
-				m_mainWindow.SetFontOnHierarchy();
-			} 
-		};
+		AllPanels m_allPanels{ m_mainWindow.GetHwnd(), [this] { m_mainWindow.SetFontOnHierarchy(); } };
 	};
 }
