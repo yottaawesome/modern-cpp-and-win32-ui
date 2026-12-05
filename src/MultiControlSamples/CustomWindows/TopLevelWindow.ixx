@@ -4,7 +4,6 @@ import Win32;
 import ModernWin32;
 import :CustomWindow;
 import :Font;
-import :Raii;
 import :WindowMenu;
 
 export namespace MultiControlSamples
@@ -234,6 +233,6 @@ export namespace MultiControlSamples
 
 	protected:
 		TopLevelWindowCallbacks m_callbacks;
-		FontUniquePtr m_font;
+		Raii::FontUniquePtr m_font;
 	};
 }

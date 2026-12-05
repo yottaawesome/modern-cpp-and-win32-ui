@@ -173,7 +173,6 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="CustomWindows\Panel.ixx" />
     <ClCompile Include="WindowMenu\WindowMenu.ixx" />
-    <ClCompile Include="Raii\Raii.ixx" />
     <ClCompile Include="Controls\RichEditControl.ixx" />
     <ClCompile Include="Controls\StatusBarControl.ixx" />
     <ClCompile Include="Platform\stdx.ixx" />
@@ -182,7 +181,6 @@
     <ClCompile Include="MultiControlSamples.ixx" />
     <ClCompile Include="Controls\TrackBarControl.ixx" />
     <ClCompile Include="Controls\TreeViewControl.ixx" />
-    <ClCompile Include="Util\Util.ixx" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ModernWin32\ModernWin32.vcxproj">

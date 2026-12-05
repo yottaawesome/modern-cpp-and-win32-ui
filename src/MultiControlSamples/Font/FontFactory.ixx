@@ -2,7 +2,6 @@ export module MultiControlSamples:Font.FontFactory;
 import std;
 import ModernWin32;
 import Win32;
-import :Raii;
 
 export namespace MultiControlSamples
 {
@@ -12,13 +11,13 @@ export namespace MultiControlSamples
 		constexpr FontFactory(CreateFn fn) noexcept                                              { }
 
 		[[nodiscard]]
-		constexpr auto Get(unsigned dpi) const -> FontUniquePtr
+		constexpr auto Get(unsigned dpi) const -> Raii::FontUniquePtr
 		{
-			return FontUniquePtr{ std::invoke(CreateFn(), dpi) };
+			return Raii::FontUniquePtr{ std::invoke(CreateFn(), dpi) };
 		}
 
 		[[nodiscard]]
-		constexpr auto operator()(unsigned dpi) const -> FontUniquePtr
+		constexpr auto operator()(unsigned dpi) const -> Raii::FontUniquePtr
 		{
 			return Get(dpi);
 		}

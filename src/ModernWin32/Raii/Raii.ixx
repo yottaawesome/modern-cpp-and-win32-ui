@@ -1,8 +1,8 @@
-export module MultiControlSamples:Raii;
+export module ModernWin32:Raii;
 import std;
 import Win32;
 
-export namespace MultiControlSamples
+export namespace Raii
 {
 	template<auto VDeleteFn>
 	struct Deleter

@@ -9,7 +9,6 @@ import :TopLevelWindow;
 import :Controls;
 import :Panel;
 import :Font;
-import :Util;
 import :WindowMenu;
 
 namespace MultiControlSamples

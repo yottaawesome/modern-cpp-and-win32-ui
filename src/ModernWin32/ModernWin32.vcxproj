@@ -136,6 +136,7 @@
     <ClCompile Include="Layout\UniformRowLayout.ixx" />
     <ClCompile Include="ModernWin32.ixx" />
     <ClCompile Include="Platform\Win32.ixx" />
+    <ClCompile Include="Raii\Raii.ixx" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />
