@@ -1,11 +1,11 @@
-export module ModernWin32:Layout.UniformRowLayout;
+export module ModernWin32:WindowLayout.UniformRowLayout;
 import std;
 import Win32;
 import :Dpi;
 import :Error;
-import :Layout.Common;
-import :Layout.Geometry;
-import :Layout.Types;
+import :WindowLayout.Common;
+import :WindowLayout.Geometry;
+import :WindowLayout.Types;
 
 export namespace WindowLayout
 {

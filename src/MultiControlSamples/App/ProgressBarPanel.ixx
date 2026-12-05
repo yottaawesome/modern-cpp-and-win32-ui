@@ -258,6 +258,5 @@ export namespace MultiControlSamples
 				.Height = static_cast<unsigned>(Dpi::ToPixels(100, m_panel.GetDpi())),
 				.Parent = m_panel.GetHwnd()
 		};
-		
 	};
 }

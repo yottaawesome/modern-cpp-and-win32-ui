@@ -96,19 +96,12 @@ export namespace MultiControlSamples
 					L"&Samples",
 					[this](MenuBuilder::PopupMenuBuilder& samples)
 					{
-						samples.Item(L"&Index", [this] { m_allPanels.BackToIntroPanel(); });
+						samples.Item(
+							L"&Index", [this] { m_allPanels.BackToIntroPanel(); });
 						samples.Item(
 							L"&Progress Bar", [this] { m_allPanels.SwitchToPanel<ProgressBarPanel>(m_mainWindow.GetHwnd()); });
 						samples.Item(
-							L"&Track Bar",
-							[this]
-							{
-								Win32::MessageBoxW(
-									m_mainWindow.GetHwnd(),
-									L"This sample is not yet implemented! Check back later.",
-									L"Sorry!",
-									Win32::MessageBoxFlags::Ok | Win32::MessageBoxFlags::IconExclamation);
-							});
+							L"&Track Bar", [this] { m_allPanels.SwitchToPanel<TrackBarPanel>(m_mainWindow.GetHwnd()); });
 					});
 				menu.Popup(
 					L"&Help",

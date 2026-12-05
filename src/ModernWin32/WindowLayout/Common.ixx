@@ -1,4 +1,4 @@
-export module ModernWin32:Layout.Common;
+export module ModernWin32:WindowLayout.Common;
 import std;
 import Win32;
 import :Dpi;

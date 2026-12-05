@@ -5,6 +5,7 @@ import ModernWin32;
 import :App.ProgressBarPanel;
 import :App.IntroPanel;
 import :App.PanelId;
+import :App.TrackBarPanel;
 
 export namespace MultiControlSamples
 {
@@ -24,15 +25,26 @@ export namespace MultiControlSamples
 		{
 			auto pending = std::exchange(m_pendingPanel, std::nullopt);
 			if (not pending)
+			{
 				return;
-			else if (*pending == PanelId::ProgressBarPanel)
+			}
+			
+			if (*pending == PanelId::ProgressBarPanel)
+			{
 				SwitchToPanel<ProgressBarPanel>(m_parent);
+			}
+			else if (*pending == PanelId::TrackBarPanel)
+			{
+				SwitchToPanel<TrackBarPanel>(m_parent);
+			}
 			else
+			{
 				Win32::MessageBoxW(
-					m_parent, 
-					L"This sample is not yet implemented! Check back later.", 
-					L"Sorry!", 
+					m_parent,
+					L"This sample is not yet implemented! Check back later.",
+					L"Sorry!",
 					Win32::MessageBoxFlags::Ok | Win32::MessageBoxFlags::IconExclamation);
+			}
 		}
 
 		template<typename TPanel>
@@ -104,7 +116,8 @@ export namespace MultiControlSamples
 		stdx::Variant<
 			std::monostate, 
 			std::unique_ptr<IntroPanel>,
-			std::unique_ptr<ProgressBarPanel>
+			std::unique_ptr<ProgressBarPanel>,
+			std::unique_ptr<TrackBarPanel>
 		> m_currentPanel;
 	};
 }

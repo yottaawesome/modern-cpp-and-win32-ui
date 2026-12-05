@@ -1,8 +1,8 @@
-export module ModernWin32:Layout.Geometry;
+export module ModernWin32:WindowLayout.Geometry;
 import std;
 import :Dpi;
-import :Layout.Common;
-import :Layout.Types;
+import :WindowLayout.Common;
+import :WindowLayout.Types;
 
 export namespace WindowLayout::Geometry
 {

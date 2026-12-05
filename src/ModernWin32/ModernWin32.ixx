@@ -3,6 +3,6 @@ export import Win32;
 export import stdx;
 export import :Dpi;
 export import :Error;
-export import :Layout;
+export import :WindowLayout;
 export import :Raii;
 export import :Fonts;
