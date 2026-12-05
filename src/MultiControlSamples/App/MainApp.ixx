@@ -8,7 +8,6 @@ import :CustomWindow;
 import :TopLevelWindow;
 import :Controls;
 import :Panel;
-import :Font;
 import :WindowMenu;
 
 namespace MultiControlSamples

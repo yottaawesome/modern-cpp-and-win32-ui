@@ -1,9 +1,9 @@
-export module MultiControlSamples:Font.FontFactory;
+export module ModernWin32:Fonts.FontFactory;
 import std;
-import ModernWin32;
 import Win32;
+import :Raii;
 
-export namespace MultiControlSamples
+export namespace Fonts
 {
 	template<std::invocable<unsigned> CreateFn>
 	struct FontFactory

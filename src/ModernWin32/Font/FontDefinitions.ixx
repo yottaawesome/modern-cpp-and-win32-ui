@@ -1,10 +1,10 @@
-export module MultiControlSamples:Font.Fonts;
+export module ModernWin32:Fonts.Definitions;
 import std;
 import Win32;
-import ModernWin32;
-import :Font.FontFactory;
+import :Fonts.FontFactory;
+import :Error;
 
-export namespace MultiControlSamples
+export namespace Fonts
 {
 	constexpr auto SystemFont = FontFactory{
 		[](unsigned dpi) -> Win32::HFONT

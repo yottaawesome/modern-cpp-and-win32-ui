@@ -166,16 +166,12 @@
     <ClCompile Include="Controls\LinkLabel.ixx" />
     <ClCompile Include="Controls\StaticLabelControl.ixx" />
     <ClCompile Include="CustomWindows\CustomWindow.ixx" />
-    <ClCompile Include="Font\Font.ixx" />
     <ClCompile Include="Controls\ListViewControl.ixx" />
-    <ClCompile Include="Font\FontFactory.ixx" />
-    <ClCompile Include="Font\Fonts.ixx" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="CustomWindows\Panel.ixx" />
     <ClCompile Include="WindowMenu\WindowMenu.ixx" />
     <ClCompile Include="Controls\RichEditControl.ixx" />
     <ClCompile Include="Controls\StatusBarControl.ixx" />
-    <ClCompile Include="Platform\stdx.ixx" />
     <ClCompile Include="CustomWindows\TopLevelWindow.ixx" />
     <ClCompile Include="Controls\ProgressBarControl.ixx" />
     <ClCompile Include="MultiControlSamples.ixx" />

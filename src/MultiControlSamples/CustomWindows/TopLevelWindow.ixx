@@ -3,7 +3,6 @@ import std;
 import Win32;
 import ModernWin32;
 import :CustomWindow;
-import :Font;
 import :WindowMenu;
 
 export namespace MultiControlSamples
@@ -91,7 +90,7 @@ export namespace MultiControlSamples
 			if (not self.GetHwnd())
 				return self;
 
-			auto font = SystemFont.Get(dpi);
+			auto font = Fonts::SystemFont.Get(dpi);
 			self.SetFontOnHierarchy(font.get());
 			self.m_font = std::move(font);
 			return self;
@@ -103,7 +102,7 @@ export namespace MultiControlSamples
 				return self;
 
 			auto dpi = Win32::GetDpiForWindow(self.GetHwnd());
-			auto font = SystemFont.Get(dpi);
+			auto font = Fonts::SystemFont.Get(dpi);
 			self.SetFontOnHierarchy(font.get());
 			self.m_font = std::move(font);
 			return self;
