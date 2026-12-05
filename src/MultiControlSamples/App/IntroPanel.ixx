@@ -37,15 +37,19 @@ export namespace MultiControlSamples
 				.Rows({
 					WindowLayout::GridTrack::Dip(20),
 					WindowLayout::GridTrack::Star(),
-					WindowLayout::GridTrack::Star() 
+					WindowLayout::GridTrack::Star(),
+					WindowLayout::GridTrack::Star(),
+					WindowLayout::GridTrack::Star()
 				})
-				.Columns({ 1, 1, 1 })
+				.Columns({ 1, 1, 1, 1, 1 })
 				.PaddingDip({ .Left = 10, .Top = 10, .Right = 10, .Bottom = 10 })
 				.RowGapDip(3)
 				.ColumnGapDip(3)
 				.Add(self.m_titleLabel.GetHwnd(), 0, 0)
 				.Add(self.m_progressBarSamplesButton.GetHwnd(), 1, 0)
 				.Add(self.m_trackBarSamplesButton.GetHwnd(), 2, 0)
+				.Add(self.m_richEditSamplesButton.GetHwnd(), 3, 0)
+				.Add(self.m_treeViewSamplesButton.GetHwnd(), 4, 0)
 				.Apply();
 
 			return self;
@@ -77,7 +81,7 @@ export namespace MultiControlSamples
 
 		StaticLabelControl m_titleLabel =
 			StaticLabelControl::CreateArgs{
-				.TitleOrText = L"Please choose a sample",
+				.TitleOrText = L"Please choose a sample to view",
 				.X = 0,
 				.Y = 0,
 				.Width = 300,
@@ -88,7 +92,7 @@ export namespace MultiControlSamples
 		Dpi::Dimensions m_buttonDims{ 10, 50, 110, 80 };
 		ButtonControl m_progressBarSamplesButton =
 			ButtonControl::CreateArgs{
-				.TitleOrText = L"Progress Bar Samples",
+				.TitleOrText = L"Progress Bar Sample",
 				.X = Dpi::ToPixels(m_buttonDims.X, m_panel.GetDpi()),
 				.Y = Dpi::ToPixels(m_buttonDims.Y, m_panel.GetDpi()),
 				.Width = static_cast<unsigned>(Dpi::ToPixels(m_buttonDims.Width, m_panel.GetDpi())),
@@ -103,7 +107,7 @@ export namespace MultiControlSamples
 
 		ButtonControl m_trackBarSamplesButton =
 			ButtonControl::CreateArgs{
-				.TitleOrText = L"Track Bar Samples",
+				.TitleOrText = L"Track Bar Sample",
 				.X = Dpi::ToPixels(m_buttonDims.X, m_panel.GetDpi()),
 				.Y = Dpi::ToPixels(m_buttonDims.Y, m_panel.GetDpi()),
 				.Width = static_cast<unsigned>(Dpi::ToPixels(m_buttonDims.Width, m_panel.GetDpi())),
@@ -113,6 +117,36 @@ export namespace MultiControlSamples
 					[this]
 					{
 						OnSampleSelection(PanelId::TrackBarPanel);
+					}
+		};
+
+		ButtonControl m_richEditSamplesButton =
+			ButtonControl::CreateArgs{
+				.TitleOrText = L"Rich Edit Sample",
+				.X = Dpi::ToPixels(m_buttonDims.X, m_panel.GetDpi()),
+				.Y = Dpi::ToPixels(m_buttonDims.Y, m_panel.GetDpi()),
+				.Width = static_cast<unsigned>(Dpi::ToPixels(m_buttonDims.Width, m_panel.GetDpi())),
+				.Height = static_cast<unsigned>(Dpi::ToPixels(m_buttonDims.Height, m_panel.GetDpi())),
+				.Parent = m_panel.GetHwnd(),
+				.OnClick =
+					[this]
+					{
+						OnSampleSelection(PanelId::RichEditPanel);
+					}
+		};
+
+		ButtonControl m_treeViewSamplesButton =
+			ButtonControl::CreateArgs{
+				.TitleOrText = L"Tree View Sample",
+				.X = Dpi::ToPixels(m_buttonDims.X, m_panel.GetDpi()),
+				.Y = Dpi::ToPixels(m_buttonDims.Y, m_panel.GetDpi()),
+				.Width = static_cast<unsigned>(Dpi::ToPixels(m_buttonDims.Width, m_panel.GetDpi())),
+				.Height = static_cast<unsigned>(Dpi::ToPixels(m_buttonDims.Height, m_panel.GetDpi())),
+				.Parent = m_panel.GetHwnd(),
+				.OnClick =
+					[this]
+					{
+						OnSampleSelection(PanelId::TreeViewPanel);
 					}
 		};
 	};

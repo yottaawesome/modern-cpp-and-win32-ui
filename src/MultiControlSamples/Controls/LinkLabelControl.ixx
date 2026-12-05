@@ -1,4 +1,4 @@
-export module MultiControlSamples:Controls.LinkLabel;
+export module MultiControlSamples:Controls.LinkLabelControl;
 import std;
 import Win32;
 import ModernWin32;

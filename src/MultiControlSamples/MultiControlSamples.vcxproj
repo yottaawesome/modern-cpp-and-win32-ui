@@ -159,12 +159,13 @@
     <ClCompile Include="App\MainApp.ixx" />
     <ClCompile Include="App\PanelId.ixx" />
     <ClCompile Include="App\ProgressBarPanel.ixx" />
+    <ClCompile Include="App\RichEditPanel.ixx" />
     <ClCompile Include="App\TrackBarPanel.ixx" />
     <ClCompile Include="Controls\ButtonControl.ixx" />
     <ClCompile Include="Controls\Controls.ixx" />
     <ClCompile Include="Controls\ControlWindow.ixx" />
     <ClCompile Include="Controls\GroupBoxControl.ixx" />
-    <ClCompile Include="Controls\LinkLabel.ixx" />
+    <ClCompile Include="Controls\LinkLabelControl.ixx" />
     <ClCompile Include="Controls\StaticLabelControl.ixx" />
     <ClCompile Include="CustomWindows\CustomWindow.ixx" />
     <ClCompile Include="Controls\ListViewControl.ixx" />

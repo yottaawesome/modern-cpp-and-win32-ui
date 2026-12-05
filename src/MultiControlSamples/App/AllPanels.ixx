@@ -6,6 +6,7 @@ import :App.ProgressBarPanel;
 import :App.IntroPanel;
 import :App.PanelId;
 import :App.TrackBarPanel;
+import :App.RichEditPanel;
 
 export namespace MultiControlSamples
 {
@@ -36,6 +37,10 @@ export namespace MultiControlSamples
 			else if (*pending == PanelId::TrackBarPanel)
 			{
 				SwitchToPanel<TrackBarPanel>(m_parent);
+			}
+			else if (*pending == PanelId::RichEditPanel)
+			{
+				SwitchToPanel<RichEditPanel>(m_parent);
 			}
 			else
 			{
@@ -117,7 +122,8 @@ export namespace MultiControlSamples
 			std::monostate, 
 			std::unique_ptr<IntroPanel>,
 			std::unique_ptr<ProgressBarPanel>,
-			std::unique_ptr<TrackBarPanel>
+			std::unique_ptr<TrackBarPanel>,
+			std::unique_ptr<RichEditPanel>
 		> m_currentPanel;
 	};
 }
