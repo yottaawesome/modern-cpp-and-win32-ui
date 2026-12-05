@@ -86,7 +86,7 @@ export namespace MultiControlSamples
 
 		StaticLabelControl m_titleLabel =
 			StaticLabelControl::CreateArgs{
-				.TitleOrText = L"Track Bars (in progress)",
+				.TitleOrText = L"Rich Edit (in progress)",
 				.X = 0,
 				.Y = 0,
 				.Width = 300,

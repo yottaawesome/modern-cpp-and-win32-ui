@@ -100,7 +100,9 @@ export namespace MultiControlSamples
 							.Item(L"&Index", [this] { m_allPanels.BackToIntroPanel(); })
 							.Item(L"&Progress Bar", [this] { m_allPanels.SwitchToPanel<ProgressBarPanel>(m_mainWindow.GetHwnd()); })
 							.Item(L"&Track Bar", [this] { m_allPanels.SwitchToPanel<TrackBarPanel>(m_mainWindow.GetHwnd()); })
-							.Item(L"&Rich Edit", [this] { m_allPanels.SwitchToPanel<RichEditPanel>(m_mainWindow.GetHwnd()); });
+							.Item(L"&Rich Edit", [this] { m_allPanels.SwitchToPanel<RichEditPanel>(m_mainWindow.GetHwnd()); })
+							.Item(L"&List View", [this] { m_allPanels.SwitchToPanel<ListViewPanel>(m_mainWindow.GetHwnd()); })
+							.Item(L"&Tree View", [this] { m_allPanels.SwitchToPanel<TreeViewPanel>(m_mainWindow.GetHwnd()); });
 					});
 				menu.Popup(
 					L"&Help",
