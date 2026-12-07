@@ -78,6 +78,7 @@ export namespace Win32
 		::MENUINFO,
 		::MENUITEMINFOW,
 		::NMLINK,
+		::TrackPopupMenu,
 		::MessageBoxW,
 		::MessageBoxExW,
 		::ShellExecuteW,
@@ -157,6 +158,34 @@ export namespace Win32
 	namespace HbmMenu
 	{
 		constexpr auto PopupClose = Constant<HBMMENU_POPUP_CLOSE>{};
+	}
+
+	// https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-trackpopupmenu
+	namespace TrackPopupMenuFlags
+	{
+		enum
+		{
+			LeftAlign = TPM_LEFTALIGN,
+			CenterAlign = TPM_CENTERALIGN,
+			RightAlign = TPM_RIGHTALIGN,
+
+			BottomAlign = TPM_BOTTOMALIGN,
+			TopAlign = TPM_TOPALIGN,
+			VCenterAlign = TPM_VCENTERALIGN,
+
+			NoAnimate = TPM_NOANIMATION,
+			NoNotify = TPM_NONOTIFY,
+			LeftButton = TPM_LEFTBUTTON,
+			RightButton = TPM_RIGHTBUTTON,
+			ReturnCommand = TPM_RETURNCMD,
+			Horizontal = TPM_HORIZONTAL,
+
+			HorNegAnimation = TPM_HORNEGANIMATION,
+			HorPosAnimation = TPM_HORPOSANIMATION,
+			NoAnimation = TPM_NOANIMATION,
+			VerNegAnimation = TPM_VERNEGANIMATION,
+			VerPosAnimation = TPM_VERPOSANIMATION,
+		};
 	}
 
 	namespace MenuInfoMask

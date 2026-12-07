@@ -141,6 +141,21 @@ export namespace MultiControlSamples
 			return Menu{ std::move(self.m_callbacks) };
 		}
 
+		auto Track(this auto&& self) -> auto
+		{
+			if (not self.m_hMenu)
+				throw Error::RuntimeError{ "No hMenu is present. Have you called Finish() twice?" };
+			auto result = Win32::TrackPopupMenu(
+				self.m_hMenu,
+				Win32::TrackPopupMenuFlags::LeftButton | Win32::TrackPopupMenuFlags::ReturnCommand,
+				0, 0, 0,
+				self.m_owningWindow,
+				nullptr);
+			if (result == 0)
+				throw Error::Win32Error{ Win32::GetLastError(), "Failed to track popup menu" };
+			return result;
+		}
+
 	private:
 		auto AppendItem(
 			Win32::HMENU menu,
