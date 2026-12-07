@@ -18,6 +18,7 @@ export namespace MultiControlSamples
 		CallbackFn<unsigned, unsigned> OnRestoreOrResizing;
 		CallbackFn<Win32::RECT, unsigned> OnDpiChanged;
 		CallbackFn<unsigned> OnMenuCommand;
+		CallbackFn<HWND, int, int> OnContextMenu;
 	};
 
 	class TopLevelWindow
@@ -142,6 +143,14 @@ export namespace MultiControlSamples
 
 				case Win32::WindowMessages::ContextMenu:
 				{
+					auto x = Win32::LoWord(lParam);
+					auto y = Win32::HiWord(lParam);
+					auto originatingWindow = reinterpret_cast<Win32::HWND>(wParam);
+					if (self.m_callbacks.OnContextMenu)
+					{
+						self.m_callbacks.OnContextMenu(originatingWindow, static_cast<int>(x), static_cast<int>(y));
+						return 0;
+					}
 					return Win32::DefWindowProcW(hwnd, msg, wParam, lParam);
 				}
 
