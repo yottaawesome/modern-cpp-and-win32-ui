@@ -143,8 +143,8 @@ export namespace MultiControlSamples
 
 				case Win32::WindowMessages::ContextMenu:
 				{
-					auto x = Win32::LoWord(lParam);
-					auto y = Win32::HiWord(lParam);
+					auto x = static_cast<std::int16_t>(Win32::LoWord(lParam));
+					auto y = static_cast<std::int16_t>(Win32::HiWord(lParam));
 					auto originatingWindow = reinterpret_cast<Win32::HWND>(wParam);
 					if (self.m_callbacks.OnContextMenu)
 					{

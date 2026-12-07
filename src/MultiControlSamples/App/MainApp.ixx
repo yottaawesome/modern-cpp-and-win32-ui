@@ -79,19 +79,15 @@ export namespace MultiControlSamples
 							m_menu.Invoke(commandId);
 						},
 					.OnContextMenu =
-						[this](Win32::HWND originatingWindow, int x, int y)
+						[this](Win32::HWND, int x, int y)
 						{
-							auto menu = MenuBuilder{ m_mainWindow.GetHwnd() };
-							menu.Popup(
-								L"&File",
-								[this](MenuBuilder::PopupMenuBuilder& file)
-								{
-									file.Item(L"&Return to Samples Index", [this] { m_allPanels.BackToIntroPanel(); });
-									file.Item(
-										L"&Exit", 
-										[] { Win32::PostQuitMessage(0); }, 
-										{ .Bitmap = Win32::HbmMenu::PopupClose });
-								});
+							auto menu = ContextMenuBuilder{ m_mainWindow.GetHwnd() };
+							menu
+								.Item(L"&Return to Samples Index", [this] { m_allPanels.BackToIntroPanel(); })
+								.Item(
+									L"&Exit",
+									[] { Win32::PostQuitMessage(0); },
+									{ .Bitmap = Win32::HbmMenu::PopupClose });
 							menu.Track({ .X = x, .Y = y });
 						}
 				}
