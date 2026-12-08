@@ -3,12 +3,12 @@ import std;
 import Win32;
 import ModernWin32;
 import stdx;
-import :App.Panels;
 import :CustomWindow;
 import :TopLevelWindow;
 import :Controls;
 import :Panel;
 import :WindowMenu;
+import :App.Panels;
 
 namespace MultiControlSamples
 {
@@ -55,6 +55,7 @@ export namespace MultiControlSamples
 			{
 				menu
 					.Item(L"&Index", [this] { m_allPanels.BackToIntroPanel(); })
+					.Separator()
 					.Item(L"&Progress Bar", [this] { m_allPanels.SwitchToPanel<ProgressBarPanel>(m_mainWindow.GetHwnd()); })
 					.Item(L"&Track Bar", [this] { m_allPanels.SwitchToPanel<TrackBarPanel>(m_mainWindow.GetHwnd()); })
 					.Item(L"&Rich Edit", [this] { m_allPanels.SwitchToPanel<RichEditPanel>(m_mainWindow.GetHwnd()); })
