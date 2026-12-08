@@ -42,8 +42,8 @@ export namespace MultiControlSamples
 		requires CreateArgsLike<typename T::CreateArgs>;
 	};
 
-	template<ControlBaseType TDerived>
-	class ControlWindow : public TDerived
+	template<ControlBaseType TDerived, typename... TCapabilities>
+	class ControlWindow : public TDerived, public TCapabilities...
 	{
 	public:
 		using CreateArgs = typename TDerived::CreateArgs;

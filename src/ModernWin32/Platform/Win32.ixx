@@ -78,6 +78,8 @@ export namespace Win32
 		::MENUINFO,
 		::MENUITEMINFOW,
 		::NMLINK,
+		::GetWindowTextW,
+		::GetWindowTextLengthW,
 		::TrackPopupMenu,
 		::MessageBoxW,
 		::MessageBoxExW,

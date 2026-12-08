@@ -2,6 +2,7 @@ export module MultiControlSamples:Controls.LinkLabelControl;
 import std;
 import Win32;
 import ModernWin32;
+import :WindowCapabilities;
 import :Controls.ControlWindow;
 
 export namespace  MultiControlSamples
@@ -77,13 +78,6 @@ export namespace  MultiControlSamples
 			return Win32::DefSubclassProc(hwnd, msg, wParam, lParam);
 		}
 
-		auto SetText(this auto&& self, const std::wstring& text) -> decltype(self)
-		{
-			if (auto hwnd = self.GetHwnd(); hwnd)
-				Win32::SetWindowTextW(hwnd, text.data());
-			return self;
-		}
-
 		[[nodiscard]]
 		constexpr auto GetId(this const LinkLabel& self) noexcept -> unsigned
 		{
@@ -94,5 +88,5 @@ export namespace  MultiControlSamples
 		unsigned m_controlId = 0;
 	};
 
-	using LinkLabelControl = ControlWindow<LinkLabel>;
+	using LinkLabelControl = ControlWindow<LinkLabel, SupportsText>;
 }

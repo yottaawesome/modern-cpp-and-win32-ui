@@ -1,6 +1,7 @@
 export module MultiControlSamples;
 export import ModernWin32;
 export import :App;
+export import :WindowCapabilities;
 export import :Controls;
 export import :CustomWindow;
 export import :Panel;

@@ -1,6 +1,8 @@
 export module MultiControlSamples:Controls.StaticLabelControl;
 import std;
 import Win32;
+import ModernWin32;
+import :WindowCapabilities;
 import :Controls.ControlWindow;
 
 export namespace MultiControlSamples
@@ -36,5 +38,5 @@ export namespace MultiControlSamples
 		}
 	};
 
-	using StaticLabelControl = ControlWindow<StaticLabel>;
+	using StaticLabelControl = ControlWindow<StaticLabel, SupportsText>;
 }

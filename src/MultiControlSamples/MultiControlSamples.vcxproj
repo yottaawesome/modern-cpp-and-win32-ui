@@ -162,8 +162,10 @@
     <ClCompile Include="App\Panels\Panels.ixx" />
     <ClCompile Include="App\Panels\ProgressBarPanel.ixx" />
     <ClCompile Include="App\Panels\RichEditPanel.ixx" />
+    <ClCompile Include="App\Panels\SamplePanel.ixx" />
     <ClCompile Include="App\Panels\TrackBarPanel.ixx" />
     <ClCompile Include="App\Panels\TreeViewPanel.ixx" />
+    <ClCompile Include="WindowCapabilities\WindowCapabilities.ixx" />
     <ClCompile Include="Controls\ButtonControl.ixx" />
     <ClCompile Include="Controls\Controls.ixx" />
     <ClCompile Include="Controls\ControlWindow.ixx" />
