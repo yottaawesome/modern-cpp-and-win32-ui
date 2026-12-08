@@ -14,10 +14,11 @@ export namespace stdx
 		[[nodiscard]]
 		consteval operator bool() const noexcept
 		{
-			return[this]<std::size_t...Is>(std::index_sequence<Is...>)
-			{
-				return ((std::get<Is>(Functions)() and ...));
-			}(std::index_sequence_for<TFn...>{});
+			return (
+				[this]<std::size_t...Is>(std::index_sequence<Is...>)
+				{
+					return ((std::get<Is>(Functions)() and ...));
+				}(std::index_sequence_for<TFn...>{}));
 		}
 	};
 }

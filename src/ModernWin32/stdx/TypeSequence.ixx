@@ -41,6 +41,12 @@ export namespace stdx
 				}();
 			return index;
 		}
+
+		[[nodiscard]]
+		static consteval auto size() noexcept -> std::size_t
+		{
+			return sizeof...(TTypes);
+		}
 	};
 }
 
@@ -108,6 +114,15 @@ namespace
 				throw "Expected TypeSequence to have index of double be 1";
 			if (Seq::IndexOf<char>() != 2)
 				throw "Expected TypeSequence to have index of char be 2";
+			return true;
+		},
+
+		//
+		// Size() tests
+		[] -> bool
+		{
+			if (Seq::size() != 3)
+				throw "Expected TypeSequence to have size of 3";
 			return true;
 		}
 	}, "TypeSequence static assertion tests failed");
