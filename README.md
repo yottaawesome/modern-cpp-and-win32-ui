@@ -4,6 +4,8 @@
 
 A sample intended to demonstrate working with various native Win32 GUI windows, controls and layouts with modern C++. Originally spun off from my `win32-experiments` repo after I found the techniques developed there to be useful for serious desktop app development. One partially-complete sample is currently added, but more development will be done over time, alongside better documentation of the techniques applied.
 
+I was motivated to write this sample due to the distinct lack of resources online that demonstrate applying modern C++ to Win32 UIs. Win32 UIs do not have to be a hellscape of dated C codeslop and all the baggage that comes with it -- it's possible to make safe, functional, performant and effective UIs in modern C++.
+
 ![Demo](img/screenshot.png)
 
 ## Building
