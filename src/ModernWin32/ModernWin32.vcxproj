@@ -129,6 +129,10 @@
     <ClCompile Include="Font\Fonts.ixx" />
     <ClCompile Include="Font\FontFactory.ixx" />
     <ClCompile Include="Font\FontDefinitions.ixx" />
+    <ClCompile Include="stdx\Overload.ixx" />
+    <ClCompile Include="stdx\StaticTester.ixx" />
+    <ClCompile Include="stdx\TypeSequence.ixx" />
+    <ClCompile Include="stdx\Variant.ixx" />
     <ClCompile Include="WindowLayout\BasicLayout.ixx" />
     <ClCompile Include="WindowLayout\Common.ixx" />
     <ClCompile Include="WindowLayout\Geometry.ixx" />
@@ -138,7 +142,7 @@
     <ClCompile Include="WindowLayout\Types.ixx" />
     <ClCompile Include="WindowLayout\UniformRowLayout.ixx" />
     <ClCompile Include="ModernWin32.ixx" />
-    <ClCompile Include="Platform\stdx.ixx" />
+    <ClCompile Include="stdx\stdx.ixx" />
     <ClCompile Include="Platform\Win32.ixx" />
     <ClCompile Include="Raii\Raii.ixx" />
   </ItemGroup>

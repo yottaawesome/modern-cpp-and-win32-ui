@@ -1,14 +1,9 @@
-export module stdx;
-export import std;
+export module stdx:Variant;
+import std;
+import :Overload;
 
 export namespace stdx
 {
-	template<typename...Ts>
-	struct Overload : public Ts...
-	{
-		using Ts::operator()...;
-	};
-
 	//
 	// A variant wrapper that provides a convenient Visit method for invoking a visitor on the variant.
 	template<typename...Ts>
