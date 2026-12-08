@@ -14,6 +14,13 @@ export namespace stdx
 			return (std::same_as<T, TTypes> or ...);
 		}
 
+		template<typename T>
+		[[nodiscard]]
+		static consteval auto Contains(T) noexcept -> bool
+		{
+			return (std::same_as<T, TTypes> or ...);
+		}
+
 		static constexpr auto ForEachType(auto&& fn) -> void
 		{
 			(fn.template operator()<TTypes>(), ...);
@@ -48,11 +55,19 @@ namespace
 		{
 			if (not Seq::Contains<int>())
 				throw "Expected TypeSequence to contain int";
+			if (not Seq::Contains(int{}))
+				throw "Expected TypeSequence to contain int";
 			if (not Seq::Contains<double>())
+				throw "Expected TypeSequence to contain double";
+			if (not Seq::Contains(double{}))
 				throw "Expected TypeSequence to contain double";
 			if (not Seq::Contains<char>())
 				throw "Expected TypeSequence to contain char";
+			if (not Seq::Contains(char{}))
+				throw "Expected TypeSequence to contain char";
 			if (Seq::Contains<float>())
+				throw "Expected TypeSequence to not contain float";
+			if (Seq::Contains(float{}))
 				throw "Expected TypeSequence to not contain float";
 			return true;
 		},
