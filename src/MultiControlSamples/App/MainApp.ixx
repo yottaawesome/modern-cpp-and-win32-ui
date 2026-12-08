@@ -49,11 +49,9 @@ export namespace MultiControlSamples
 	private:
 		auto BuildContextMenu() -> ContextMenuBuilder
 		{
-			auto menu = ContextMenuBuilder{ m_mainWindow.GetHwnd() };
-
 			if (auto isInSamplePanel = m_allPanels.IsInSamplePanel(); isInSamplePanel)
 			{
-				menu
+				return ContextMenuBuilder{ m_mainWindow.GetHwnd() }
 					.Item(L"&Index", [this] { m_allPanels.BackToIntroPanel(); })
 					.Separator()
 					.Item(L"&Progress Bar", [this] { m_allPanels.SwitchToPanel<ProgressBarPanel>(m_mainWindow.GetHwnd()); })
@@ -67,10 +65,8 @@ export namespace MultiControlSamples
 			}
 			else
 			{
-				menu.Item(L"&Exit", [] { Win32::PostQuitMessage(0); }, { .Bitmap = Win32::HbmMenu::PopupClose });
+				return ContextMenuBuilder{ m_mainWindow.GetHwnd() }.Item(L"&Exit", [] { Win32::PostQuitMessage(0); }, { .Bitmap = Win32::HbmMenu::PopupClose });
 			}
-
-			return menu;
 		}
 
 	private:
