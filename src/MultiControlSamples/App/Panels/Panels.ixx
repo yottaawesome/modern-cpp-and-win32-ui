@@ -1,0 +1,9 @@
+export module MultiControlSamples:App.Panels;
+export import :App.PanelId;
+export import :App.AllPanels;
+export import :App.IntroPanel;
+export import :App.ProgressBarPanel;
+export import :App.TrackBarPanel;
+export import :App.RichEditPanel;
+export import :App.ListViewPanel;
+export import :App.TreeViewPanel;

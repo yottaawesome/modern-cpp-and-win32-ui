@@ -3,7 +3,7 @@ import std;
 import Win32;
 import ModernWin32;
 import stdx;
-import :App.AllPanels;
+import :App.Panels;
 import :CustomWindow;
 import :TopLevelWindow;
 import :Controls;
@@ -47,6 +47,32 @@ export namespace MultiControlSamples
 		}
 
 	private:
+		auto BuildContextMenu() -> ContextMenuBuilder
+		{
+			auto menu = ContextMenuBuilder{ m_mainWindow.GetHwnd() };
+
+			if (auto isInSamplePanel = m_allPanels.IsInSamplePanel(); isInSamplePanel)
+			{
+				menu
+					.Item(L"&Index", [this] { m_allPanels.BackToIntroPanel(); })
+					.Item(L"&Progress Bar", [this] { m_allPanels.SwitchToPanel<ProgressBarPanel>(m_mainWindow.GetHwnd()); })
+					.Item(L"&Track Bar", [this] { m_allPanels.SwitchToPanel<TrackBarPanel>(m_mainWindow.GetHwnd()); })
+					.Item(L"&Rich Edit", [this] { m_allPanels.SwitchToPanel<RichEditPanel>(m_mainWindow.GetHwnd()); })
+					.Item(L"&List View", [this] { m_allPanels.SwitchToPanel<ListViewPanel>(m_mainWindow.GetHwnd()); })
+					.Item(L"&Tree View", [this] { m_allPanels.SwitchToPanel<TreeViewPanel>(m_mainWindow.GetHwnd()); })
+					.Separator()
+					.Item(L"&Exit", [] { Win32::PostQuitMessage(0); }, { .Bitmap = Win32::HbmMenu::PopupClose })
+					;
+			}
+			else
+			{
+				menu.Item(L"&Exit", [] { Win32::PostQuitMessage(0); }, { .Bitmap = Win32::HbmMenu::PopupClose });
+			}
+
+			return menu;
+		}
+
+	private:
 		inline static auto CommonControlsInitialized = [] -> bool { return Win32::InitCommonControls(), true; }();
 
 		using MainWindow = CustomWindow<TopLevelWindow>;
@@ -81,14 +107,7 @@ export namespace MultiControlSamples
 					.OnContextMenu =
 						[this](Win32::HWND, int x, int y)
 						{
-							auto menu = ContextMenuBuilder{ m_mainWindow.GetHwnd() };
-							menu
-								.Item(L"&Return to Samples Index", [this] { m_allPanels.BackToIntroPanel(); })
-								.Item(
-									L"&Exit",
-									[] { Win32::PostQuitMessage(0); },
-									{ .Bitmap = Win32::HbmMenu::PopupClose });
-							menu.Track({ .X = x, .Y = y });
+							BuildContextMenu().Track({ .X = x, .Y = y });
 						}
 				}
 			};
@@ -120,7 +139,8 @@ export namespace MultiControlSamples
 					L"&Help",
 					[this](MenuBuilder::PopupMenuBuilder& help)
 					{
-						help.Item(
+						help
+						.Item(
 							L"&Help",
 							[]
 							{

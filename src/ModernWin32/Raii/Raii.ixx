@@ -18,4 +18,5 @@ export namespace Raii
 	using IndirectUniquePtr = std::unique_ptr<std::remove_pointer_t<T>, Deleter<VDeleter>>;
 
 	using FontUniquePtr = IndirectUniquePtr<Win32::HFONT, Win32::DeleteObject>;
+	using MenuUniquePtr = IndirectUniquePtr<Win32::HMENU, Win32::DestroyMenu>;
 }

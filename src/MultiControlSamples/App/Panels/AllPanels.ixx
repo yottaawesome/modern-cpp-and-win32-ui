@@ -123,6 +123,36 @@ export namespace MultiControlSamples
 			return self;
 		}
 
+		auto IsInSamplePanel(this auto&& self) -> bool
+		{
+			return self.m_currentPanel.Visit(
+				[](std::monostate) { return false; },
+				[](const std::unique_ptr<IntroPanel>&) { return false; },
+				[](const auto&) { return true; }
+			);
+		}
+
+		// Pass in invocables that accept non-smart pointer references to the panels,
+		// e.g. [](IntroPanel&) { ... }, [](ProgressBarPanel&) { ... }, etc.
+		auto ForPanel(this auto&& self, auto&&...fns) -> auto
+		{
+			return self.m_currentPanel.Visit(
+				[...fns = std::forward<decltype(fns)>(fns)](auto&& panel) mutable
+				{
+					if constexpr (std::same_as<std::remove_cvref_t<decltype(panel)>, std::monostate>)
+					{
+						// monostate is not a unique_ptr, so we need to pass it by value to the overload set.
+						return stdx::Overload{ std::forward<decltype(fns)>(fns)..., }(std::monostate{});
+					}
+					else
+					{
+						// Otherwise, we have a unique_ptr that we can dereference and pass to the overload set.
+						return stdx::Overload{ std::forward<decltype(fns)>(fns)... }(*panel.get());
+					}
+				}
+			);
+		}
+
 	private:
 		std::move_only_function<auto()->void> m_onPanelSwitched;
 

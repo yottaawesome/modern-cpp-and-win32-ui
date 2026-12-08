@@ -153,16 +153,17 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="App\AllPanels.ixx" />
+    <ClCompile Include="App\Panels\AllPanels.ixx" />
     <ClCompile Include="App\App.ixx" />
-    <ClCompile Include="App\IntroPanel.ixx" />
-    <ClCompile Include="App\ListViewPanel.ixx" />
+    <ClCompile Include="App\Panels\IntroPanel.ixx" />
+    <ClCompile Include="App\Panels\ListViewPanel.ixx" />
     <ClCompile Include="App\MainApp.ixx" />
-    <ClCompile Include="App\PanelId.ixx" />
-    <ClCompile Include="App\ProgressBarPanel.ixx" />
-    <ClCompile Include="App\RichEditPanel.ixx" />
-    <ClCompile Include="App\TrackBarPanel.ixx" />
-    <ClCompile Include="App\TreeViewPanel.ixx" />
+    <ClCompile Include="App\Panels\PanelId.ixx" />
+    <ClCompile Include="App\Panels\Panels.ixx" />
+    <ClCompile Include="App\Panels\ProgressBarPanel.ixx" />
+    <ClCompile Include="App\Panels\RichEditPanel.ixx" />
+    <ClCompile Include="App\Panels\TrackBarPanel.ixx" />
+    <ClCompile Include="App\Panels\TreeViewPanel.ixx" />
     <ClCompile Include="Controls\ButtonControl.ixx" />
     <ClCompile Include="Controls\Controls.ixx" />
     <ClCompile Include="Controls\ControlWindow.ixx" />

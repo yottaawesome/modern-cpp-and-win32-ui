@@ -3,6 +3,9 @@ import std;
 
 export namespace ModernWin32
 {
+	template<typename TToMatch, typename...TArgs>
+	concept OneOf = (std::same_as<TToMatch, TArgs> or ...);
+
 	template<typename T>
 	struct FalseType : std::false_type 
 	{

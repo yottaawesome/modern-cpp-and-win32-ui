@@ -4,6 +4,8 @@
 
 A sample intended to demonstrate working with various native Win32 GUI windows, controls and layouts with modern C++. Originally spun off from my `win32-experiments` repo after I found the techniques developed there to be useful for serious desktop app development. One partially-complete sample is currently added, but more development will be done over time, alongside better documentation of the techniques applied.
 
+![Demo](img/screenshot.png)
+
 ## Building
 
 Visual Studio 2026 with the `Desktop development with C++` workload is required. Make sure `MSVC AddressSanitizer` is enabled in Visual Studio's individual components, as the debug builds are instrumented for memory safety. I use the preview MSVC build tools (installed via the `MSVC Build Tools for x64/x86 (Preview)` Visual Studio component), but this is just a personal preference of mine that isn't strictly necessary and can be disabled in the project settings if you wish to use the current mainline MSVC build tools.
@@ -28,7 +30,8 @@ Open the MultiControlSamples solution, build the solution and, then run the Mult
 * Message reflection;
 * Callbacks for UI interaction;
 * Accounting for, and handling, DPI changes across different monitors;
-* Error handling.
+* Error handling;
+* Top-level menus and context menus.
 
 ## AI usage statement
 
