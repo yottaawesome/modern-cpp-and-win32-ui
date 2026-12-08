@@ -16,14 +16,14 @@ export namespace stdx
 
 		static constexpr auto ForEachType(auto&& fn) -> void
 		{
-			(fn.template operator() < TTypes > (), ...);
+			(fn.template operator()<TTypes>(), ...);
 		}
 
 		template<typename T>
 		[[nodiscard]]
 		static consteval auto IndexOf() noexcept -> std::size_t
 		{
-			static_assert(((std::same_as<T, TTypes> ? true : false) or ...), "Type not found in TypeSequence");
+			static_assert((std::same_as<T, TTypes> or ...), "Type not found in TypeSequence");
 
 			constexpr auto index =
 				[] consteval -> std::size_t
