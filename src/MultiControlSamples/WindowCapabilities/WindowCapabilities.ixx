@@ -29,5 +29,13 @@ export namespace MultiControlSamples
 			}
 			return {};
 		}
+
+		auto SetFont(this auto&& self, Win32::HFONT font, bool redrawImmediately = true) -> decltype(self)
+		{
+			if (auto hwnd = self.GetHwnd(); hwnd)
+				if (not Win32::SendMessageW(hwnd, Win32::WindowMessages::SetFont, reinterpret_cast<Win32::WPARAM>(font), static_cast<Win32::LPARAM>(redrawImmediately)))
+					throw Error::Win32Error{ Win32::GetLastError(), "Failed to set window font" };
+			return self;
+		}
 	};
 }
