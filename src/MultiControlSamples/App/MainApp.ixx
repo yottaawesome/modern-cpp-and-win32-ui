@@ -82,30 +82,15 @@ export namespace MultiControlSamples
 				.Height = 1000,
 				.Callbacks{
 					.OnMaximized =
-						[this](unsigned width, unsigned height)
-						{
-							m_allPanels.OnResized(width, height);
-						},
+						[this](unsigned width, unsigned height) { m_allPanels.OnResized(width, height); },
 					.OnRestoreOrResizing =
-						[this](unsigned width, unsigned height)
-						{
-							m_allPanels.OnResized(width, height);
-						},
+						[this](unsigned width, unsigned height) { m_allPanels.OnResized(width, height); },
 					.OnDpiChanged =
-						[this](Win32::RECT suggested, unsigned dpi)
-						{
-							m_allPanels.OnDpiChanged(suggested, dpi);
-						},
+						[this](Win32::RECT suggested, unsigned dpi) { m_allPanels.OnDpiChanged(suggested, dpi); },
 					.OnMenuCommand = 
-						[this](unsigned commandId)
-						{
-							m_menu.Invoke(commandId);
-						},
+						[this](unsigned commandId) { m_menu.Invoke(commandId); },
 					.OnContextMenu =
-						[this](Win32::HWND, int x, int y)
-						{
-							BuildContextMenu().Track({ .X = x, .Y = y });
-						}
+						[this](Win32::HWND, int x, int y) { BuildContextMenu().Track({ .X = x, .Y = y }); }
 				}
 			};
 
