@@ -173,6 +173,11 @@
     <ClCompile Include="Controls\ListViewControl.ixx" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="CustomWindows\Panel.ixx" />
+    <ClCompile Include="WindowMenu\Common.ixx" />
+    <ClCompile Include="WindowMenu\ContextMenuBuilder.ixx" />
+    <ClCompile Include="WindowMenu\Menu.ixx" />
+    <ClCompile Include="WindowMenu\MenuBuilder.ixx" />
+    <ClCompile Include="WindowMenu\MenuCallbacks.ixx" />
     <ClCompile Include="WindowMenu\WindowMenu.ixx" />
     <ClCompile Include="Controls\RichEditControl.ixx" />
     <ClCompile Include="Controls\StatusBarControl.ixx" />
