@@ -2,6 +2,7 @@ export module MultiControlSamples:Controls.GroupBoxControl;
 import std;
 import Win32;
 import :Controls.ControlWindow;
+import :WindowCapabilities;
 
 export namespace MultiControlSamples
 {
@@ -58,5 +59,5 @@ export namespace MultiControlSamples
 		}
 	};
 
-	using GroupBoxControl = ControlWindow<GroupBox>;
+	using GroupBoxControl = ControlWindow<GroupBox, SupportsText>;
 }

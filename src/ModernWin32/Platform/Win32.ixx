@@ -3,6 +3,7 @@ module;
 #include <windows.h>
 #include <commctrl.h>
 #include <uxtheme.h>
+#include <Richedit.h>
 
 export module Win32;
 import std;
@@ -383,6 +384,8 @@ export namespace Win32
 		constexpr auto StatusBar = STATUSCLASSNAMEW;
 		constexpr auto TrackBar = TRACKBAR_CLASS;
 		constexpr auto LinkLabel = WC_LINK;
+		constexpr auto LegacyRichEdit = RICHEDIT_CLASS;
+		constexpr auto RichEdit = MSFTEDIT_CLASS;
 	}
 
 	namespace Button

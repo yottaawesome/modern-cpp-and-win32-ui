@@ -9,10 +9,61 @@ export namespace MultiControlSamples
 	class SamplePanel
 	{
 	public:
-		SamplePanel(Win32::HWND parent, const std::wstring& title)
-			: m_parent{ parent }
+		SamplePanel(
+			Win32::HWND parent, 
+			const std::wstring& title,
+			const std::wstring& description,
+			const std::wstring& groupBoxTitle
+		) : m_parent{ parent }
 		{
 			m_titleLabel.SetText(title);
+			m_descriptionLabel.SetText(description);
+			m_groupBox.SetText(groupBoxTitle);
+		}
+
+		auto ApplyLayout(this auto&& self) -> decltype(self)
+		{
+			self.m_panel.ResizeToParent(0, 0, 0, 0);
+
+			auto layout = WindowLayout::GridLayout{ self.m_panel.GetHwnd(), WindowLayout::Bounds::Client }
+				.Region({
+					.Width = WindowLayout::LayoutLength::Percent(100),
+					.Height = WindowLayout::LayoutLength::Percent(100)
+					})
+				.Rows({
+					WindowLayout::GridTrack::Dip(20), // title
+					WindowLayout::GridTrack::Dip(200), // progress bar
+					WindowLayout::GridTrack::Dip(50), // buttons 1
+					WindowLayout::GridTrack::Dip(50), // buttons 2
+					WindowLayout::GridTrack::Star()
+					})
+				.Columns({
+					WindowLayout::GridTrack::Star(),
+					WindowLayout::GridTrack::Star(),
+					WindowLayout::GridTrack::Star(),
+					WindowLayout::GridTrack::Dip(30)
+					})
+				.PaddingDip({ .Left = 10, .Top = 10, .Right = 10, .Bottom = 10 })
+				.RowGapsDip({ 3, 3, 3, 3 })
+				.ColumnGapsDip({ 3, 3, 3 })
+				.Add(self.m_titleLabel.GetHwnd(), 0, 0, 1, 4)
+				.Add(self.m_groupBox.GetHwnd(), 4, 0, 1, 3);
+
+			if (auto mainControl = self.GetMainControl(); mainControl)
+				layout.Add(mainControl, 1, 0, 1, 3);
+			layout.Apply();
+
+			WindowLayout::GridLayout{ self.m_groupBox.GetHwnd(), WindowLayout::Bounds::Client }
+				.PaddingDip({
+					.Left = 8,
+					.Top = 20,    // Caption height plus spacing.
+					.Right = 8,
+					.Bottom = 8
+					})
+				.Add(self.m_descriptionLabel.GetHwnd(), 0, 0)
+				.Apply();
+
+			return self;
 		}
 
 		auto Show(this auto&& self) -> decltype(self)
