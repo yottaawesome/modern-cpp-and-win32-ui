@@ -152,6 +152,14 @@ export namespace MultiControlSamples
 			return self;
 		}
 
+		[[nodiscard]]
+		auto IsVisible(this auto&& self) noexcept -> bool
+		{
+			if (not self.m_hwnd)
+				return false;
+			return Win32::IsWindowVisible(self.m_hwnd) != 0;
+		}
+
 	protected:
 		auto Initialize(
 			this auto&& self, 

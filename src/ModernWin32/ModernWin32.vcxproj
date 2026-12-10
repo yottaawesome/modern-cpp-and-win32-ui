@@ -133,6 +133,8 @@
     <ClCompile Include="stdx\StaticTester.ixx" />
     <ClCompile Include="stdx\TypeSequence.ixx" />
     <ClCompile Include="stdx\Variant.ixx" />
+    <ClCompile Include="Strings\FixedString.ixx" />
+    <ClCompile Include="Strings\Strings.ixx" />
     <ClCompile Include="WindowLayout\BasicLayout.ixx" />
     <ClCompile Include="WindowLayout\Common.ixx" />
     <ClCompile Include="WindowLayout\Geometry.ixx" />

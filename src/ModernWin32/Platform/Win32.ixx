@@ -80,6 +80,9 @@ export namespace Win32
 		::MENUITEMINFOW,
 		::NMLINK,
 		::COLORREF,
+		::LVCOLUMNW,
+		::LVITEMW,
+		::IsWindowVisible,
 		::LoadLibraryW,
 		::GetProcAddress,
 		::GetWindowTextW,
@@ -151,6 +154,92 @@ export namespace Win32
 	constexpr auto ToRgb(unsigned short red, unsigned short green, unsigned short blue) noexcept -> COLORREF
 	{
 		return RGB(red, green, blue);
+	}
+
+	namespace ListView
+	{
+		namespace Styles
+		{
+			enum
+			{
+				AutoVerticalScroll = LVS_AUTOARRANGE | LVS_NOSCROLL | LVS_NOCOLUMNHEADER,
+				Report = LVS_REPORT,
+				ShowSelAlways = LVS_SHOWSELALWAYS
+			};
+		}
+
+		namespace ExtendedStyles
+		{
+			enum
+			{
+				FullRowSelect = LVS_EX_FULLROWSELECT,
+				GridLines = LVS_EX_GRIDLINES,
+				DoubleBuffer = LVS_EX_DOUBLEBUFFER
+			};
+		}
+
+		namespace ColumnFlag
+		{
+			enum
+			{
+				Width = LVCF_WIDTH,
+				Fmt =  LVCF_FMT,
+				Text = LVCF_TEXT,
+				Subitem = LVCF_SUBITEM
+			};
+		}
+
+		namespace ColumnFormat
+		{
+			enum
+			{
+				Left = LVCFMT_LEFT,
+			};
+		}
+		
+		namespace ItemFlag
+		{
+			enum
+			{
+				Text = LVIF_TEXT
+			};
+		}
+
+		void SetExtendedListViewStyle(HWND hwnd, DWORD exStyle)
+		{
+			ListView_SetExtendedListViewStyle(hwnd, exStyle);
+		}
+
+		void InsertColumn(HWND hwnd, int index, LVCOLUMNW column)
+		{
+			ListView_InsertColumn(hwnd, index, &column);
+		}
+
+		void InsertColumn(HWND hwnd, int index, int cx, const wchar_t* text)
+		{
+			auto column = LVCOLUMNW{
+				.mask = LVCF_WIDTH | LVCF_TEXT,
+				.cx = cx,
+				.pszText = const_cast<LPWSTR>(text)
+			};
+			ListView_InsertColumn(hwnd, index, &column);
+		}
+
+		void InsertItem(HWND hwnd, LVITEMW item)
+		{
+			ListView_InsertItem(hwnd, &item);
+		}
+
+		void InsertItem(HWND hwnd, int index, int subItem, const wchar_t* text)
+		{
+			auto item = LVITEMW{
+				.mask = LVIF_TEXT,
+				.iItem = index,
+				.iSubItem = subItem,
+				.pszText = const_cast<LPWSTR>(text)
+			};
+			ListView_InsertItem(hwnd, &item);
+		}
 	}
 
 	namespace RichEdit

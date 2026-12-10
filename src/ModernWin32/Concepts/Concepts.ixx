@@ -1,7 +1,7 @@
 export module ModernWin32:Concepts;
 import std;
 
-export namespace ModernWin32
+export namespace Concepts
 {
 	template<typename TToMatch, typename...TArgs>
 	concept OneOf = (std::same_as<TToMatch, TArgs> or ...);

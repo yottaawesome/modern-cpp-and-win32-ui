@@ -7,8 +7,16 @@ import :App.SamplePanel;
 
 namespace MultiControlSamples::RichEditStrings
 {
-	constexpr auto RichTextDescription = std::wstring_view{ 
-LR"(There are <a href="https://github.com/MicrosoftDocs/win32/blob/docs/desktop-src/Controls/about-rich-edit-controls.md">four different kinds</a> of rich edit controls; we only deal with Rich Edit 4.1 (MSFTEDIT_CLASS) from Msftedit.dll. This is the modern Unicode-enabled rich edit control.)" 
+	const auto SampleTitle = std::wstring{
+LR"(Rich Edit (in progress))"
+	};
+
+	const auto AboutTextLabel = std::wstring{
+LR"(Track Bar (in progress))"
+	};
+
+	const auto TextDescription = std::wstring{ 
+LR"(There are <a href="https://github.com/MicrosoftDocs/win32/blob/docs/desktop-src/Controls/about-rich-edit-controls.md">four different kinds</a> of rich edit controls; this sample only demonstrates the Rich Edit 4.1 (MSFTEDIT_CLASS) class from Msftedit.dll. This is the modern Unicode-enabled rich edit control.)" 
 	};
 }
 
@@ -20,9 +28,9 @@ export namespace MultiControlSamples
 		RichEditPanel(Win32::HWND parent)
 			: SamplePanel{ 
 				parent, 
-				L"Rich Edit (in progress)", 
-				std::wstring{RichEditStrings::RichTextDescription},
-				L"About Rich Edit"
+				RichEditStrings::SampleTitle, 
+				RichEditStrings::TextDescription,
+				RichEditStrings::AboutTextLabel
 			}
 		{
 			ApplyLayout();

@@ -6,3 +6,4 @@ export import :Error;
 export import :WindowLayout;
 export import :Raii;
 export import :Fonts;
+export import :Strings;
