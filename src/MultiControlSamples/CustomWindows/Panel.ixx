@@ -135,7 +135,17 @@ export namespace MultiControlSamples
 			{
 				case Win32::WindowMessages::StaticControlColor:
 				{
-					return reinterpret_cast<Win32::LRESULT>(Win32::GetStockObject(Win32::StockBrushes::WhiteBrush));
+					auto originatingWindow = reinterpret_cast<Win32::HWND>(lParam);
+
+					auto result = Win32::SendMessageW(
+						originatingWindow,
+						Win32::WindowMessages::ReflectedStaticControlColor,
+						wParam,
+						lParam
+					);
+					// If the control does not handle the message, so we will provide a default background brush.
+					return result ? 
+						result : reinterpret_cast<Win32::LRESULT>(Win32::GetStockObject(Win32::StockBrushes::WhiteBrush));
 				}
 
 				case Win32::WindowMessages::Command:

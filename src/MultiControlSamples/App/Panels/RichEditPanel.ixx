@@ -18,24 +18,29 @@ export namespace MultiControlSamples
 				L"About Rich Edit"
 			}
 		{
-			this->ApplyLayout();
+			ApplyLayout();
+		}
+
+		auto ApplyLayout(this auto&& self) -> decltype(self)
+		{
+			self.SamplePanel::ApplyLayout(250);
+			return self;
 		}
 
 		[[nodiscard]]
 		auto GetMainControl(this auto&& self) noexcept -> Win32::HWND
 		{
-			return nullptr;// self.m_progressBar.GetHwnd();
+			return self.m_richEdit.GetHwnd();
 		}
 
 	private:
-
-		/*TrackBarControl m_trackBar =
-			TrackBarControl::CreateArgs{
+		RichEditControl m_richEdit =
+			RichEditControl::CreateArgs{
 				.X = 10,
 				.Y = 10,
 				.Width = 200,
 				.Height = 30,
 				.Parent = m_panel.GetHwnd()
-		};*/
+			};
 	};
 }

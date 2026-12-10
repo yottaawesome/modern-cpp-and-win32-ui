@@ -45,9 +45,15 @@ export namespace MultiControlSamples
 			return self;
 		}
 
-		auto HandleMessage(this auto&& self, Win32::HWND hwnd, Win32::UINT msg, Win32::WPARAM wParam, Win32::LPARAM lParam) -> Win32::LRESULT
+		auto HandleMessage(
+			this auto&& self, 
+			Win32::HWND hwnd, 
+			Win32::UINT msg, 
+			Win32::WPARAM wParam, 
+			Win32::LPARAM lParam
+		) -> std::optional<Win32::LRESULT>
 		{
-			return Win32::DefSubclassProc(hwnd, msg, wParam, lParam);
+			return std::nullopt;
 		}
 	};
 	using StatusBarControl = ControlWindow<StatusBar>;

@@ -18,6 +18,7 @@ export namespace MultiControlSamples
 		Win32::DWORD ExtendedStyle = 0;
 	};
 
+	// The ControlWindow requires that the derived class has a nested CreateArgs struct with the following members:
 	template<typename T>
 	concept CreateArgsLike = requires(T t)
 	{
@@ -28,18 +29,24 @@ export namespace MultiControlSamples
 		{ t.Height } -> std::convertible_to<Win32::DWORD>;
 		{ t.Parent } -> std::convertible_to<Win32::HWND>;
 	};
-
+	// The nesting is checked here:
 	template<typename T>
 	concept ControlBaseType = requires(T t)
 	{
-		{ t.HandleMessage(
-			std::declval<Win32::HWND>(), 
-			std::declval<Win32::UINT>(), 
-			std::declval<Win32::WPARAM>(), 
-			std::declval<Win32::LPARAM>()) 
-		} -> std::same_as<Win32::LRESULT>;
 		typename T::CreateArgs;
 		requires CreateArgsLike<typename T::CreateArgs>;
+	};
+	// Controls implementations can optionally implement a HandleMessage method to handle messages sent to the control window.
+	template<typename T>
+	concept ControlHandlesMessages = requires(T t)
+	{
+		{
+			t.HandleMessage(
+				std::declval<Win32::HWND>(),
+				std::declval<Win32::UINT>(),
+				std::declval<Win32::WPARAM>(),
+				std::declval<Win32::LPARAM>())
+		} -> std::same_as<std::optional<Win32::LRESULT>>;
 	};
 
 	template<ControlBaseType TDerived, typename... TCapabilities>
@@ -182,8 +189,17 @@ export namespace MultiControlSamples
 			if (not Win32::SetWindowSubclass(self.m_hwnd, ControlProc, 0, reinterpret_cast<Win32::DWORD_PTR>(&self)))
 			{
 				Win32::DestroyWindow(std::exchange(self.m_hwnd, nullptr));
-				throw Error::RuntimeError{ "Failed to subclass control window" };
+				throw Error::Win32Error{ Win32::GetLastError(), "Failed to subclass control window" };
 			}
+
+			// Controls can optionally implement an OnControlCreated method to perform additional initialization after the control window has been created. The check is kept here to allow the superclass to declare the method as a protected member.
+			static constexpr auto SupportsPostCreationInitialisation =
+				requires (ControlWindow c) { c.OnControlCreated(); };
+			if constexpr (SupportsPostCreationInitialisation)
+			{
+				self.OnControlCreated();
+			}
+
 			return self;
 		}
 
@@ -211,9 +227,30 @@ export namespace MultiControlSamples
 					return Win32::DefSubclassProc(hwnd, msg, wParam, lParam);
 				}
 
+				case Win32::WindowMessages::ReflectedStaticControlColor:
+				{
+					if constexpr (ControlHandlesMessages<TDerived>)
+					{
+						auto result = ptr->HandleMessage(hwnd, msg, wParam, lParam);
+						return result ? *result : 0;
+					}
+					else
+					{
+						return 0;
+					}
+				}
+
 				default:
 				{
-					return ptr->HandleMessage(hwnd, msg, wParam, lParam);
+					if constexpr (ControlHandlesMessages<TDerived>)
+					{
+						auto result = ptr->HandleMessage(hwnd, msg, wParam, lParam);
+						return result ? *result : Win32::DefSubclassProc(hwnd, msg, wParam, lParam);
+					}
+					else
+					{
+						return Win32::DefSubclassProc(hwnd, msg, wParam, lParam);
+					}
 				}
 			}
 		}

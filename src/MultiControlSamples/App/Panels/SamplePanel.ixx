@@ -21,7 +21,7 @@ export namespace MultiControlSamples
 			m_groupBox.SetText(groupBoxTitle);
 		}
 
-		auto ApplyLayout(this auto&& self) -> decltype(self)
+		auto ApplyLayout(this auto&& self, int optionalElementDip = 50) -> decltype(self)
 		{
 			self.m_panel.ResizeToParent(0, 0, 0, 0);
 
@@ -32,25 +32,22 @@ export namespace MultiControlSamples
 					})
 				.Rows({
 					WindowLayout::GridTrack::Dip(20), // title
-					WindowLayout::GridTrack::Dip(200), // progress bar
-					WindowLayout::GridTrack::Dip(50), // buttons 1
-					WindowLayout::GridTrack::Dip(50), // buttons 2
+					WindowLayout::GridTrack::Dip(optionalElementDip), // Where the main control resides
 					WindowLayout::GridTrack::Star()
-					})
+				})
 				.Columns({
 					WindowLayout::GridTrack::Star(),
-					WindowLayout::GridTrack::Star(),
-					WindowLayout::GridTrack::Star(),
-					WindowLayout::GridTrack::Dip(30)
-					})
+				})
 				.PaddingDip({ .Left = 10, .Top = 10, .Right = 10, .Bottom = 10 })
-				.RowGapsDip({ 3, 3, 3, 3 })
-				.ColumnGapsDip({ 3, 3, 3 })
-				.Add(self.m_titleLabel.GetHwnd(), 0, 0, 1, 4)
-				.Add(self.m_groupBox.GetHwnd(), 4, 0, 1, 3);
+				.RowGapDip(3)
+				.ColumnGapDip(3)
+				.Add(self.m_titleLabel.GetHwnd(), 0, 0)
+				// element added below
+				.Add(self.m_groupBox.GetHwnd(), 2, 0)
+				;
 
 			if (auto mainControl = self.GetMainControl(); mainControl)
-				layout.Add(mainControl, 1, 0, 1, 3);
+				layout.Add(mainControl, 1, 0);
 			layout.Apply();
 
 			WindowLayout::GridLayout{ self.m_groupBox.GetHwnd(), WindowLayout::Bounds::Client }

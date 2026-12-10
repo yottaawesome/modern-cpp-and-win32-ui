@@ -36,7 +36,7 @@ export namespace  MultiControlSamples
 			Win32::UINT msg,
 			Win32::WPARAM wParam,
 			Win32::LPARAM lParam
-		) -> Win32::LRESULT
+		) -> std::optional<Win32::LRESULT>
 		{
 			switch (msg)
 			{
@@ -75,7 +75,7 @@ export namespace  MultiControlSamples
 					return 0;
 				}
 			}
-			return Win32::DefSubclassProc(hwnd, msg, wParam, lParam);
+			return std::nullopt;
 		}
 
 		[[nodiscard]]

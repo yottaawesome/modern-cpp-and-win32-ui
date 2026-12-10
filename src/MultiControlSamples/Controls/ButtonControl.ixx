@@ -33,7 +33,7 @@ export namespace MultiControlSamples
 	public:
 		std::move_only_function<auto()->void> OnClick;
 
-		auto HandleMessage(this auto&& self, Win32::HWND hwnd, Win32::UINT msg, Win32::WPARAM wParam, Win32::LPARAM lParam) -> Win32::LRESULT
+		auto HandleMessage(this auto&& self, Win32::HWND hwnd, Win32::UINT msg, Win32::WPARAM wParam, Win32::LPARAM lParam) -> std::optional<Win32::LRESULT>
 		{
 			switch (msg)
 			{
@@ -48,7 +48,7 @@ export namespace MultiControlSamples
 					return Win32::DefSubclassProc(hwnd, msg, wParam, lParam);;
 				}
 			}
-			return Win32::DefSubclassProc(hwnd, msg, wParam, lParam);
+			return std::nullopt;
 		}
 	};
 

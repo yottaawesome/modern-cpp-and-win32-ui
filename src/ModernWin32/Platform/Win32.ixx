@@ -79,6 +79,9 @@ export namespace Win32
 		::MENUINFO,
 		::MENUITEMINFOW,
 		::NMLINK,
+		::COLORREF,
+		::LoadLibraryW,
+		::GetProcAddress,
 		::GetWindowTextW,
 		::GetWindowTextLengthW,
 		::TrackPopupMenu,
@@ -143,6 +146,45 @@ export namespace Win32
 
 	constexpr auto True = TRUE;
 	constexpr auto False = FALSE;
+
+	[[nodiscard]]
+	constexpr auto ToRgb(unsigned short red, unsigned short green, unsigned short blue) noexcept -> COLORREF
+	{
+		return RGB(red, green, blue);
+	}
+
+	namespace RichEdit
+	{
+		namespace Styles
+		{
+			enum
+			{
+				AutoVerticalScroll = ES_AUTOVSCROLL,
+				AutoHorizontalScroll = ES_AUTOHSCROLL,
+				Multiline = ES_MULTILINE,
+				WantReturn = ES_WANTRETURN,
+				ReadOnly = ES_READONLY,
+				NoHideSelection = ES_NOHIDESEL,
+				AutoVerticalScrollBar = WS_VSCROLL | ES_AUTOVSCROLL,
+				AutoHorizontalScrollBar = WS_HSCROLL | ES_AUTOHSCROLL
+			};
+		}
+
+		namespace Messages
+		{
+			enum
+			{
+				SetBackgroundColor = EM_SETBKGNDCOLOR,
+				SetReadOnly = EM_SETREADONLY,
+				SetLimitText = EM_SETLIMITTEXT,
+				GetLimitText = EM_GETLIMITTEXT,
+				SetSel = EM_SETSEL,
+				GetSel = EM_GETSEL,
+				ReplaceSel = EM_REPLACESEL,
+				ScrollCaret = EM_SCROLLCARET,
+			};
+		}
+	}
 
 	namespace MessageBoxFlags
 	{
