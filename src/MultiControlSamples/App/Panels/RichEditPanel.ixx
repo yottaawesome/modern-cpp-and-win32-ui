@@ -5,6 +5,13 @@ import :Panel;
 import :Controls;
 import :App.SamplePanel;
 
+namespace MultiControlSamples::RichEditStrings
+{
+	constexpr auto RichTextDescription = std::wstring_view{ 
+LR"(There are <a href="https://github.com/MicrosoftDocs/win32/blob/docs/desktop-src/Controls/about-rich-edit-controls.md">four different kinds</a> of rich edit controls; we only deal with Rich Edit 4.1 (MSFTEDIT_CLASS) from Msftedit.dll. This is the modern Unicode-enabled rich edit control.)" 
+	};
+}
+
 export namespace MultiControlSamples
 {
 	class RichEditPanel : public SamplePanel
@@ -14,7 +21,7 @@ export namespace MultiControlSamples
 			: SamplePanel{ 
 				parent, 
 				L"Rich Edit (in progress)", 
-				L"Rich Edit (in progress)",
+				std::wstring{RichEditStrings::RichTextDescription},
 				L"About Rich Edit"
 			}
 		{
