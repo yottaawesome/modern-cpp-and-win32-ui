@@ -15,8 +15,6 @@ export namespace MultiControlSamples
 	class ListView
 	{
 	public:
-		static inline constexpr auto DefaultBackgroundColor = Win32::ToRgb(240, 240, 240);
-
 		struct CreateArgs
 		{
 			unsigned ControlId = NextControlId();
@@ -37,9 +35,11 @@ export namespace MultiControlSamples
 			std::vector<Row> Items;
 		};
 
+	public:
 		constexpr ListView(const CreateArgs&) noexcept
 		{};
 
+	public:
 		auto HandleMessage(
 			this auto&& self,
 			Win32::HWND hwnd,
@@ -54,8 +54,28 @@ export namespace MultiControlSamples
 			return std::nullopt;
 		}
 
+		auto SetExtendedListViewStyle(this auto&& self, Win32::DWORD exStyle) noexcept -> void
+		{
+			Win32::ListView::SetExtendedListViewStyle(self.GetHwnd(), exStyle);
+		}
+
+		auto AddRow(this auto&& self, const Row& row) noexcept -> void
+		{
+			const auto index = Win32::ListView::GetColumnCount(self.GetHwnd());
+			Win32::ListView::InsertItem(self.GetHwnd(), index, 0, row.Item.pszText);
+			for (auto j = 0; j < row.SubItems.size(); ++j)
+			{
+				Win32::ListView::SetItemText(self.GetHwnd(), index, j, row.SubItems[j]);
+			}
+		}
+
+		auto SetText(this auto&& self, int row, int column, std::wstring_view text) noexcept -> void
+		{
+			Win32::ListView::SetItemText(self.GetHwnd(), row, column, text);
+		}
+
 	protected:
-		auto ResizeColumns(Win32::HWND hwnd) noexcept -> void
+		auto ResizeColumns(this auto&& self, Win32::HWND hwnd = self.GetHwnd()) noexcept -> void
 		{
 			auto rect = Win32::RECT{};
 			Win32::GetClientRect(hwnd, &rect);
@@ -93,35 +113,6 @@ export namespace MultiControlSamples
 					Win32::ListView::SetItemText(self.GetHwnd(), i, j, args.Items[i].SubItems[j]);
 				}
 			}
-
-			//// Insert Columns
-			//auto name = std::wstring_view{ L"Name" };
-			//auto lvc = Win32::LVCOLUMNW{
-			//	.mask =
-			//		Win32::ListView::ColumnFlag::Fmt 
-			//		| Win32::ListView::ColumnFlag::Width 
-			//		| Win32::ListView::ColumnFlag::Text 
-			//		| Win32::ListView::ColumnFlag::Subitem,
-			//	.fmt = Win32::ListView::ColumnFormat::Left,
-			//	.cx = 150,
-			//	.pszText = const_cast<wchar_t*>(name.data()),
-			//	.iSubItem = 0,
-			//};
-			//Win32::ListView::InsertColumn(self.GetHwnd(), 0, lvc);
-
-			//wchar_t col1[] = L"Status";
-			//lvc.iSubItem = 1;
-			//lvc.cx = 100;
-			//lvc.pszText = col1;
-			//Win32::ListView::InsertColumn(self.GetHwnd(), 1, lvc);
-
-			//Win32::LVITEMW lvi{};
-			//lvi.mask = Win32::ListView::ItemFlag::Text;
-			//lvi.iItem = 0;
-			//lvi.iSubItem = 0;
-			//wchar_t itemText[] = L"Item 1";
-			//lvi.pszText = itemText;
-			//Win32::ListView::InsertItem(self.GetHwnd(), lvi);
 		}
 	};
 

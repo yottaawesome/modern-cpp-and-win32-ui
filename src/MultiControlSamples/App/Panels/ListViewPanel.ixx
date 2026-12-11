@@ -16,7 +16,7 @@ LR"(List View (in progress))"
 	};
 
 	const auto TextDescription = std::wstring{
-LR"(About list views.)"
+LR"(List Views display tabular data. They have a somewhat awkward API for row and cell manipulation, where ListView_InsertItem() is used to insert a row with the first cell's text, but then subsequent cells in the row require use of ListView_SetItem().)"
 	};
 }
 

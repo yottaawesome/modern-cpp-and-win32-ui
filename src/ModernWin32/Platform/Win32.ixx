@@ -207,27 +207,33 @@ export namespace Win32
 
 		void SetExtendedListViewStyle(HWND hwnd, DWORD exStyle)
 		{
-			ListView_SetExtendedListViewStyle(hwnd, exStyle);
+			if (hwnd)
+				ListView_SetExtendedListViewStyle(hwnd, exStyle);
 		}
 
 		void InsertColumn(HWND hwnd, int index, LVCOLUMNW column)
 		{
-			ListView_InsertColumn(hwnd, index, &column);
+			if (hwnd)
+				ListView_InsertColumn(hwnd, index, &column);
 		}
 
 		void InsertColumn(HWND hwnd, int index, int cx, const wchar_t* text)
 		{
-			auto column = LVCOLUMNW{
-				.mask = LVCF_WIDTH | LVCF_TEXT,
-				.cx = cx,
-				.pszText = const_cast<LPWSTR>(text)
-			};
-			ListView_InsertColumn(hwnd, index, &column);
+			if (hwnd)
+			{
+				auto column = LVCOLUMNW{
+					.mask = LVCF_WIDTH | LVCF_TEXT,
+					.cx = cx,
+					.pszText = const_cast<LPWSTR>(text)
+				};
+				ListView_InsertColumn(hwnd, index, &column);
+			}
 		}
 
 		void InsertItem(HWND hwnd, LVITEMW item)
 		{
-			ListView_InsertItem(hwnd, &item);
+			if (hwnd)
+				ListView_InsertItem(hwnd, &item);
 		}
 
 		void InsertItem(HWND hwnd, int index, int subItem, const wchar_t* text)
@@ -243,7 +249,8 @@ export namespace Win32
 
 		void SetColumnWidth(HWND hwnd, int index, int width)
 		{
-			ListView_SetColumnWidth(hwnd, index, width);
+			if (hwnd)
+				ListView_SetColumnWidth(hwnd, index, width);
 		}
 
 		[[nodiscard]]
