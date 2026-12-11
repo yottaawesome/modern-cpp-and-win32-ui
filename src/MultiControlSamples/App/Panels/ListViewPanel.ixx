@@ -42,18 +42,6 @@ export namespace MultiControlSamples
 			return self;
 		}
 
-		auto Show(this auto&& self) -> decltype(self)
-		{
-			self.m_panel.Show();
-			return self;
-		}
-
-		auto Hide(this auto&& self) -> decltype(self)
-		{
-			self.m_panel.Hide();
-			return self;
-		}
-
 		[[nodiscard]]
 		auto GetMainControl(this auto&& self) noexcept -> Win32::HWND
 		{
