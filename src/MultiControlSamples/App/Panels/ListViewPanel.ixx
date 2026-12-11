@@ -67,7 +67,35 @@ export namespace MultiControlSamples
 				.Y = 10,
 				.Width = 200,
 				.Height = 30,
-				.Parent = m_panel.GetHwnd()
+				.Parent = m_panel.GetHwnd(),
+
+				.Columns = {
+					Win32::LVCOLUMNW{
+						.mask = Win32::ListView::ColumnFlag::Fmt | Win32::ListView::ColumnFlag::Width | Win32::ListView::ColumnFlag::Text | Win32::ListView::ColumnFlag::Subitem,
+						.fmt = Win32::ListView::ColumnFormat::Left,
+						.cx = 150,
+						.pszText = const_cast<wchar_t*>(L"Name"),
+						.iSubItem = 0
+					},
+					Win32::LVCOLUMNW{
+						.mask = Win32::ListView::ColumnFlag::Fmt | Win32::ListView::ColumnFlag::Width | Win32::ListView::ColumnFlag::Text | Win32::ListView::ColumnFlag::Subitem,
+						.fmt = Win32::ListView::ColumnFormat::Left,
+						.cx = 100,
+						.pszText = const_cast<wchar_t*>(L"Status"),
+						.iSubItem = 1
+					}
+				},
+				.Items = {
+					Row{
+						.Item = Win32::LVITEMW{
+							.mask = Win32::ListView::ItemFlag::Text,
+							.iItem = 0,
+							.iSubItem = 0,
+							.pszText = const_cast<wchar_t*>(L"Item 1")
+						},
+						.SubItems = { L"SubItem 1", L"SubItem 2" }
+					},
+				}
 		};
 	};
 }

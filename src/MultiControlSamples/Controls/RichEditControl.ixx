@@ -65,7 +65,7 @@ export namespace MultiControlSamples
 		}
 
 		// MSFT rich edit control does not support the WM_CTLCOLORSTATIC message, so we use this mechanism to set the background color.
-		auto OnControlCreated(this auto&& self) -> decltype(self)
+		auto OnControlCreated(this auto&& self, const CreateArgs& args) -> decltype(self)
 		{
 			self.SetBackgroundColor();
 			return self;

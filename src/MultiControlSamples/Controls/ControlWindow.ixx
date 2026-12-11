@@ -89,6 +89,7 @@ export namespace MultiControlSamples
 				args.Height,
 				args.Parent
 			);
+			ControlCreated(args);
 		}
 
 		ControlWindow(const CreateArgs& args, auto&&... additionalArgs) 
@@ -112,6 +113,7 @@ export namespace MultiControlSamples
 				args.Height,
 				args.Parent
 			);
+			ControlCreated(args);
 		}
 
 	public:
@@ -200,14 +202,16 @@ export namespace MultiControlSamples
 				throw Error::Win32Error{ Win32::GetLastError(), "Failed to subclass control window" };
 			}
 
-			// Controls can optionally implement an OnControlCreated method to perform additional initialization after the control window has been created. The check is kept here to allow the superclass to declare the method as a protected member.
-			static constexpr auto SupportsPostCreationInitialisation =
-				requires (ControlWindow c) { c.OnControlCreated(); };
-			if constexpr (SupportsPostCreationInitialisation)
-			{
-				self.OnControlCreated();
-			}
+			return self;
+		}
 
+		// Controls can optionally implement an OnControlCreated method to perform additional initialization after the control window has been created. The check is kept here to allow the superclass to declare the method as a protected member.
+		auto ControlCreated(this auto&& self, const CreateArgs& args) noexcept -> decltype(self)
+		{
+			if constexpr (requires (ControlWindow s, CreateArgs create) { s.OnControlCreated(create); })
+			{
+				self.OnControlCreated(args);
+			}
 			return self;
 		}
 

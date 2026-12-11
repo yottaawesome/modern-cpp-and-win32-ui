@@ -240,6 +240,23 @@ export namespace Win32
 			};
 			ListView_InsertItem(hwnd, &item);
 		}
+
+		void SetColumnWidth(HWND hwnd, int index, int width)
+		{
+			ListView_SetColumnWidth(hwnd, index, width);
+		}
+
+		[[nodiscard]]
+		auto GetColumnCount(HWND hwnd) noexcept -> int
+		{
+			const auto header = ListView_GetHeader(hwnd);
+			return header ? Header_GetItemCount(header) : 0;
+		}
+
+		auto SetItemText(HWND hwnd, int row, int column, std::wstring_view text) -> void
+		{
+			ListView_SetItemText(hwnd, row, column, const_cast<LPWSTR>(text.data()));
+		}
 	}
 
 	namespace RichEdit
