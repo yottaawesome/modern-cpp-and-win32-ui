@@ -22,6 +22,21 @@ Open the MultiControlSamples solution, build the solution and, then run the Mult
 
 * **MultiControlSamples:** show a variety of different Win32 controls, including buttons, progress bars, group boxes, along with menus.
 
+## UI elements that will be covered
+
+* Top-level windows;
+* Custom child windows;
+* Buttons;
+* Group boxes;
+* Links;
+* Rich text edit;
+* Progress bars;
+* Track bars;
+* List views;
+* Tree list view;
+* Labels/text windows;
+* Potentially others.
+
 ## Concepts that will be covered
 
 * Using various native Win32 controls;
