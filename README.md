@@ -16,11 +16,26 @@ The solution contains the `ModernWin32` static library, the `MultiControlSamples
 
 ## Using
 
-Open the MultiControlSamples solution, build the solution and, then run the MultiControSamples project. It should initially display an intro panel where you can click a button to launch a sample you wish to view. Currently, only one sample is available -- Progress Bars -- but more will be added. To exit, simply close the window or select `File > Exit`.
+Open the MultiControlSamples solution, build the solution and, then run the MultiControSamples project. It should initially display an intro panel where you can click a button to launch a sample you wish to view. Currently, only one sample is available -- Progress Bars -- but more will be added. To exit, simply close the window or select `File > Exit`. I strongly recommend using the Show All Files option in Solution Explorer when exploring the project with Visual Studio so you can see the actual layout of the source files on disk.
 
 ## Current samples
 
 * **MultiControlSamples:** show a variety of different Win32 controls, including buttons, progress bars, group boxes, along with menus.
+
+## UI elements that will be covered
+
+* Top-level windows;
+* Custom child windows;
+* Buttons;
+* Group boxes;
+* Links;
+* Rich text edit;
+* Progress bars;
+* Track bars;
+* List views;
+* Tree list view;
+* Labels/text windows;
+* Potentially others.
 
 ## Concepts that will be covered
 
