@@ -126,9 +126,10 @@
     <ClCompile Include="Concepts\Concepts.ixx" />
     <ClCompile Include="Error\Error.ixx" />
     <ClCompile Include="Dpi\Dpi.ixx" />
-    <ClCompile Include="Font\Fonts.ixx" />
-    <ClCompile Include="Font\FontFactory.ixx" />
-    <ClCompile Include="Font\FontDefinitions.ixx" />
+    <ClCompile Include="Fonts\Fonts.ixx" />
+    <ClCompile Include="Fonts\FontFactory.ixx" />
+    <ClCompile Include="Fonts\FontDefinitions.ixx" />
+    <ClCompile Include="Fonts\SystemFont.ixx" />
     <ClCompile Include="stdx\Overload.ixx" />
     <ClCompile Include="stdx\StaticTester.ixx" />
     <ClCompile Include="stdx\TypeSequence.ixx" />

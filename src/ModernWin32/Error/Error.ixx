@@ -4,6 +4,7 @@ import Win32;
 
 export namespace Error
 {
+	[[nodiscard]]
 	auto Win32CodeToString(Win32::DWORD code) -> std::string
 	{
 		auto buffer = static_cast<void*>(nullptr);

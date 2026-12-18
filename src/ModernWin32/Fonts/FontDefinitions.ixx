@@ -6,7 +6,7 @@ import :Error;
 
 export namespace Fonts
 {
-	constexpr auto SystemFont = FontFactory{
+	constexpr auto SystemFontFactory = FontFactory{
 		[](unsigned dpi) -> Win32::HFONT
 		{
 			auto metrics = Win32::NONCLIENTMETRICSW{ .cbSize = sizeof(Win32::NONCLIENTMETRICSW) };
@@ -20,7 +20,7 @@ export namespace Fonts
 		}
 	};
 
-	constexpr auto SegoeFont = FontFactory{
+	constexpr auto SegoeFontFactory = FontFactory{
 		[](unsigned dpi) -> Win32::HFONT
 		{
 			auto font = Win32::CreateFontW(

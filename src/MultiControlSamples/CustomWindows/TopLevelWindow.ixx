@@ -18,7 +18,7 @@ export namespace MultiControlSamples
 		CallbackFn<unsigned, unsigned> OnRestoreOrResizing;
 		CallbackFn<Win32::RECT, unsigned> OnDpiChanged;
 		CallbackFn<unsigned> OnMenuCommand;
-		CallbackFn<HWND, int, int> OnContextMenu;
+		CallbackFn<Win32::HWND, int, int> OnContextMenu;
 	};
 
 	class TopLevelWindow
@@ -83,29 +83,6 @@ export namespace MultiControlSamples
 				},
 				reinterpret_cast<Win32::LPARAM>(font)
 			);
-			return self;
-		}
-
-		auto SetFontOnHierarchy(this auto&& self, unsigned dpi) -> decltype(self)
-		{
-			if (not self.GetHwnd())
-				return self;
-
-			auto font = Fonts::SystemFont.Get(dpi);
-			self.SetFontOnHierarchy(font.get());
-			self.m_font = std::move(font);
-			return self;
-		}
-
-		auto SetFontOnHierarchy(this auto&& self) -> decltype(self)
-		{
-			if (not self.GetHwnd())
-				return self;
-
-			auto dpi = Win32::GetDpiForWindow(self.GetHwnd());
-			auto font = Fonts::SystemFont.Get(dpi);
-			self.SetFontOnHierarchy(font.get());
-			self.m_font = std::move(font);
 			return self;
 		}
 
@@ -229,7 +206,6 @@ export namespace MultiControlSamples
 						suggested->bottom - suggested->top,
 						Win32::SetWindowPosFlags::NoZOrder | Win32::SetWindowPosFlags::NoActivate);
 
-					self.SetFontOnHierarchy(dpi);
 					if (self.m_callbacks.OnDpiChanged)
 						self.m_callbacks.OnDpiChanged(*suggested, dpi);
 					return 0;

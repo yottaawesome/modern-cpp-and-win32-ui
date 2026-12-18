@@ -86,13 +86,21 @@ export namespace MultiControlSamples
 					.OnRestoreOrResizing =
 						[this](unsigned width, unsigned height) { m_allPanels.OnResized(width, height); },
 					.OnDpiChanged =
-						[this](Win32::RECT suggested, unsigned dpi) { m_allPanels.OnDpiChanged(suggested, dpi); },
+						[this](Win32::RECT suggested, unsigned dpi) 
+						{
+							auto scaledSystemFont = Fonts::SystemFont{ dpi };
+							m_mainWindow.SetFontOnHierarchy(scaledSystemFont.GetFont());
+							m_allPanels.OnDpiChanged(suggested, dpi); 
+							m_systemFont = std::move(scaledSystemFont);
+						},
 					.OnMenuCommand = 
 						[this](unsigned commandId) { m_menu.Invoke(commandId); },
 					.OnContextMenu =
 						[this](Win32::HWND, int x, int y) { BuildContextMenu().Track({ .X = x, .Y = y }); }
 				}
 			};
+
+		Fonts::SystemFont m_systemFont{ m_mainWindow.GetDpi() };
 
 		Menu m_menu =
 			[this] -> Menu
@@ -147,6 +155,6 @@ export namespace MultiControlSamples
 				return menu.Finish();
 			}();
 
-		AllPanels m_allPanels{ m_mainWindow.GetHwnd(), [this] { m_mainWindow.SetFontOnHierarchy(); } };
+		AllPanels m_allPanels{ m_mainWindow.GetHwnd(), [this] { m_mainWindow.SetFontOnHierarchy(m_systemFont.GetFont()); } };
 	};
 }
