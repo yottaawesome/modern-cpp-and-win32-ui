@@ -156,6 +156,47 @@ export namespace Win32
 		return RGB(red, green, blue);
 	}
 
+	namespace EditControl
+	{
+		namespace Styles
+		{
+			enum
+			{
+				Left = ES_LEFT,
+				Center = ES_CENTER,
+				Right = ES_RIGHT,
+				Multiline = ES_MULTILINE,
+				Uppercase = ES_UPPERCASE,
+				Lowercase = ES_LOWERCASE,
+				Password = ES_PASSWORD,
+				ReadOnly = ES_READONLY,
+				WantReturn = ES_WANTRETURN,
+				AutoVerticalScroll = ES_AUTOVSCROLL,
+				AutoHorizontalScroll = ES_AUTOHSCROLL,
+				OEMConvert = ES_OEMCONVERT,
+				NoHideSel = ES_NOHIDESEL,
+				Number = ES_NUMBER
+			};
+		}
+
+		namespace Messages
+		{
+			enum
+			{
+				SetLimitText = EM_SETLIMITTEXT,
+				GetLimitText = EM_GETLIMITTEXT,
+				SetReadOnly = EM_SETREADONLY,
+				SetPasswordChar = EM_SETPASSWORDCHAR,
+				GetPasswordChar = EM_GETPASSWORDCHAR,
+				SetSelection = EM_SETSEL,
+				ReplaceSelection = EM_REPLACESEL,
+				GetSelection = EM_GETSEL,
+				GetLine = EM_GETLINE,
+				GetLineCount = EM_GETLINECOUNT,
+			};
+		}
+	}
+
 	namespace ListView
 	{
 		namespace Styles
@@ -541,6 +582,7 @@ export namespace Win32
 		constexpr auto LinkLabel = WC_LINK;
 		constexpr auto LegacyRichEdit = RICHEDIT_CLASS;
 		constexpr auto RichEdit = MSFTEDIT_CLASS;
+		constexpr auto Edit = WC_EDIT;
 	}
 
 	namespace Button
@@ -638,6 +680,7 @@ export namespace Win32
 			Disabled = WS_DISABLED,
 			ClipChildren = WS_CLIPCHILDREN,
 			ClipSiblings = WS_CLIPSIBLINGS,
+			VScroll = WS_VSCROLL,
 		};
 	}
 
