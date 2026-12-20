@@ -9,6 +9,7 @@ import :App.TrackBarPanel;
 import :App.RichEditPanel;
 import :App.ListViewPanel;
 import :App.TreeViewPanel;
+import :App.EditPanel;
 
 export namespace MultiControlSamples
 {
@@ -51,6 +52,10 @@ export namespace MultiControlSamples
 			else if (*pending == PanelId::ListViewPanel)
 			{
 				SwitchToPanel<ListViewPanel>(m_parent);
+			}
+			else if (*pending == PanelId::EditPanel)
+			{
+				SwitchToPanel<EditPanel>(m_parent);
 			}
 			else
 			{
@@ -165,7 +170,8 @@ export namespace MultiControlSamples
 			std::unique_ptr<TrackBarPanel>,
 			std::unique_ptr<RichEditPanel>,
 			std::unique_ptr<ListViewPanel>,
-			std::unique_ptr<TreeViewPanel>
+			std::unique_ptr<TreeViewPanel>,
+			std::unique_ptr<EditPanel>
 		> m_currentPanel;
 	};
 }

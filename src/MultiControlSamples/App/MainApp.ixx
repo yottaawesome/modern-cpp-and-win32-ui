@@ -59,7 +59,7 @@ export namespace MultiControlSamples
 					.Item(L"&Rich Edit", [this] { m_allPanels.SwitchToPanel<RichEditPanel>(m_mainWindow.GetHwnd()); })
 					.Item(L"&List View", [this] { m_allPanels.SwitchToPanel<ListViewPanel>(m_mainWindow.GetHwnd()); })
 					.Item(L"T&ree View", [this] { m_allPanels.SwitchToPanel<TreeViewPanel>(m_mainWindow.GetHwnd()); })
-					.Item(L"&Edit", [this] { /*m_allPanels.SwitchToPanel<EditPanel>(m_mainWindow.GetHwnd());*/ })
+					.Item(L"&Edit", [this] { m_allPanels.SwitchToPanel<EditPanel>(m_mainWindow.GetHwnd()); })
 					.Separator()
 					.Item(L"&Exit", [] { Win32::PostQuitMessage(0); }, { .Bitmap = Win32::HbmMenu::PopupClose })
 					;
@@ -125,7 +125,7 @@ export namespace MultiControlSamples
 							.Item(L"&Rich Edit", [this] { m_allPanels.SwitchToPanel<RichEditPanel>(m_mainWindow.GetHwnd()); })
 							.Item(L"&List View", [this] { m_allPanels.SwitchToPanel<ListViewPanel>(m_mainWindow.GetHwnd()); })
 							.Item(L"&Tree View", [this] { m_allPanels.SwitchToPanel<TreeViewPanel>(m_mainWindow.GetHwnd()); })
-							.Item(L"&Edit", [this] { /*m_allPanels.SwitchToPanel<EditPanel>(m_mainWindow.GetHwnd());*/ })
+							.Item(L"&Edit", [this] { m_allPanels.SwitchToPanel<EditPanel>(m_mainWindow.GetHwnd()); })
 							;
 					});
 				menu.Popup(

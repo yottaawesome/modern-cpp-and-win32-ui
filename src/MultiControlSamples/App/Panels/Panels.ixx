@@ -7,3 +7,4 @@ export import :App.TrackBarPanel;
 export import :App.RichEditPanel;
 export import :App.ListViewPanel;
 export import :App.TreeViewPanel;
+export import :App.EditPanel;
