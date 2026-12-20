@@ -40,9 +40,10 @@ export namespace MultiControlSamples
 					WindowLayout::GridTrack::Star(),
 					WindowLayout::GridTrack::Star(),
 					WindowLayout::GridTrack::Star(),
+					WindowLayout::GridTrack::Star(),
 					WindowLayout::GridTrack::Star()
 				})
-				.Columns({ 1, 1, 1, 1, 1, 1 })
+				.Columns({ 1, 1, 1, 1, 1, 1, 1 })
 				.PaddingDip({ .Left = 10, .Top = 10, .Right = 10, .Bottom = 10 })
 				.RowGapDip(3)
 				.ColumnGapDip(3)
@@ -52,6 +53,7 @@ export namespace MultiControlSamples
 				.Add(self.m_richEditSamplesButton.GetHwnd(), 3, 0)
 				.Add(self.m_treeViewSamplesButton.GetHwnd(), 4, 0)
 				.Add(self.m_listViewSamplesButton.GetHwnd(), 5, 0)
+				.Add(self.m_editSamplesButton.GetHwnd(), 6, 0)
 				.Apply();
 
 			return self;
@@ -164,6 +166,21 @@ export namespace MultiControlSamples
 					[this]
 					{
 						OnSampleSelection(PanelId::ListViewPanel);
+					}
+		};
+
+		ButtonControl m_editSamplesButton =
+			ButtonControl::CreateArgs{
+				.TitleOrText = L"Edit Sample",
+				.X = Dpi::ToPixels(m_buttonDims.X, m_panel.GetDpi()),
+				.Y = Dpi::ToPixels(m_buttonDims.Y, m_panel.GetDpi()),
+				.Width = static_cast<unsigned>(Dpi::ToPixels(m_buttonDims.Width, m_panel.GetDpi())),
+				.Height = static_cast<unsigned>(Dpi::ToPixels(m_buttonDims.Height, m_panel.GetDpi())),
+				.Parent = m_panel.GetHwnd(),
+				.OnClick =
+					[this]
+					{
+						OnSampleSelection(PanelId::EditPanel);
 					}
 		};
 	};

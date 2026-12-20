@@ -9,6 +9,7 @@ export namespace MultiControlSamples
 		TrackBarPanel,
 		RichEditPanel,
 		TreeViewPanel,
-		ListViewPanel
+		ListViewPanel,
+		EditPanel
 	};
 }
