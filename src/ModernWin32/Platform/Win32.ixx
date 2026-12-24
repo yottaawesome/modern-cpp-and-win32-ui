@@ -460,6 +460,8 @@ export namespace Win32
 		};
 	}
 
+	constexpr auto SystemFont = SYSTEM_FONT;
+
 	namespace GetAncestorFlags
 	{
 		enum
@@ -662,6 +664,7 @@ export namespace Win32
 			DpiChangedAfterParent = WM_DPICHANGED_AFTERPARENT,
 			EraseBackground = WM_ERASEBKGND,
 			ContextMenu = WM_CONTEXTMENU,
+			GetFont = WM_GETFONT,
 
 			UnhandledException = WM_APP + 1,
 			ReflectedCommand,
